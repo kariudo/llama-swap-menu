@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<schemalist gettext-domain="llama-swap@kariudo.github.io">
+  <enum id="org.gnome.shell.extensions.llama-swap.PanelPosition">
+    <value value="0" nick="left"/>
+    <value value="1" nick="center"/>
+    <value value="2" nick="right"/>
+  </enum>
+  <enum id="org.gnome.shell.extensions.llama-swap.SortOrder">
+    <value value="0" nick="server"/>
+    <value value="1" nick="name"/>
+    <value value="2" nick="running-first"/>
+  </enum>
+  <enum id="org.gnome.shell.extensions.llama-swap.ServiceScope">
+    <value value="0" nick="user"/>
+    <value value="1" nick="system"/>
+  </enum>
+  <enum id="org.gnome.shell.extensions.llama-swap.EditorMode">
+    <value value="0" nick="default"/>
+    <value value="1" nick="custom"/>
+  </enum>
+
+  <schema id="org.gnome.shell.extensions.llama-swap" path="/org/gnome/shell/extensions/llama-swap/">
+    <!-- Connection -->
+    <key name="server-url" type="s">
+      <default>'http://127.0.0.1:8080'</default>
+      <summary>Server address</summary>
+      <description>Base address of the llama-swap server, without a trailing slash.</description>
+    </key>
+    <key name="api-key-revision" type="u">
+      <default>0</default>
+      <summary>API key revision</summary>
+      <description>Bumped whenever the API key in the keyring changes, so the extension reads it again. The key itself is never stored here.</description>
+    </key>
+    <key name="tls-verify" type="b">
+      <default>true</default>
+      <summary>Verify TLS certificates</summary>
+    </key>
+    <key name="request-timeout" type="i">
+      <range min="1" max="120"/>
+      <default>10</default>
+      <summary>Request timeout in seconds</summary>
+    </key>
+    <key name="use-events" type="b">
+      <default>true</default>
+      <summary>Use live updates</summary>
+      <description>Follow the server's event stream instead of polling. Polling is used automatically when the stream is unavailable.</description>
+    </key>
+    <key name="poll-interval" type="i">
+      <range min="1" max="300"/>
+      <default>5</default>
+      <summary>Seconds between polls</summary>
+    </key>
+
+    <!-- Panel -->
+    <key name="panel-position" enum="org.gnome.shell.extensions.llama-swap.PanelPosition">
+      <default>'right'</default>
+      <summary>Side of the top bar the indicator sits in</summary>
+    </key>
+    <key name="panel-index" type="i">
+      <range min="0" max="50"/>
+      <default>0</default>
+      <summary>Position within that side of the top bar</summary>
+    </key>
+    <key name="show-label" type="b">
+      <default>true</default>
+      <summary>Show the loaded model's name next to the icon</summary>
+    </key>
+    <key name="label-max-length" type="i">
+      <range min="4" max="40"/>
+      <default>12</default>
+      <summary>Maximum number of characters of the model name in the top bar</summary>
+    </key>
+
+    <!-- Menu -->
+    <key name="sort-order" enum="org.gnome.shell.extensions.llama-swap.SortOrder">
+      <default>'server'</default>
+      <summary>Order of the model list</summary>
+    </key>
+    <key name="show-filter" type="b">
+      <default>true</default>
+      <summary>Show a filter field above the model list</summary>
+    </key>
+    <key name="show-unlisted" type="b">
+      <default>false</default>
+      <summary>Show models marked as unlisted in the llama-swap config</summary>
+    </key>
+    <key name="models-max-height" type="i">
+      <range min="120" max="1200"/>
+      <default>280</default>
+      <summary>Height in pixels after which the model list scrolls</summary>
+    </key>
+    <key name="pinned-models" type="as">
+      <default>[]</default>
+      <summary>Models kept at the top of the list</summary>
+    </key>
+    <key name="hidden-models" type="as">
+      <default>[]</default>
+      <summary>Models left out of the list</summary>
+    </key>
+
+    <!-- Behaviour -->
+    <key name="notify-model-ready" type="b">
+      <default>true</default>
+      <summary>Notify when a model has finished loading</summary>
+    </key>
+    <key name="notify-load-failed" type="b">
+      <default>true</default>
+      <summary>Notify when a model fails to load</summary>
+    </key>
+    <key name="notify-connection" type="b">
+      <default>false</default>
+      <summary>Notify when the connection to the server is lost or restored</summary>
+    </key>
+    <key name="confirm-unload-all" type="b">
+      <default>false</default>
+      <summary>Ask before unloading all models</summary>
+    </key>
+    <key name="confirm-stop-service" type="b">
+      <default>true</default>
+      <summary>Ask before stopping or restarting the service</summary>
+    </key>
+
+    <!-- Service -->
+    <key name="manage-service" type="b">
+      <default>false</default>
+      <summary>Show and control the systemd unit that runs llama-swap</summary>
+    </key>
+    <key name="service-scope" enum="org.gnome.shell.extensions.llama-swap.ServiceScope">
+      <default>'user'</default>
+      <summary>Whether the unit is a user or a system unit</summary>
+    </key>
+    <key name="service-unit" type="s">
+      <default>''</default>
+      <summary>Name of the systemd unit</summary>
+    </key>
+    <key name="first-run-done" type="b">
+      <default>false</default>
+      <summary>Whether first-run detection has happened</summary>
+    </key>
+
+    <!-- Configuration file -->
+    <key name="config-path" type="s">
+      <default>''</default>
+      <summary>Path of the llama-swap configuration file</summary>
+      <description>Empty means ~/.config/llama-swap/config.yaml.</description>
+    </key>
+    <key name="editor-mode" enum="org.gnome.shell.extensions.llama-swap.EditorMode">
+      <default>'default'</default>
+      <summary>How to open the configuration file</summary>
+    </key>
+    <key name="editor-command" type="s">
+      <default>''</default>
+      <summary>Custom editor command</summary>
+      <description>%f is replaced by the file; without it the file is appended.</description>
+    </key>
+  </schema>
+</schemalist>
