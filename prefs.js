@@ -104,7 +104,8 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
         });
 
         try {
-            context.apiKey = await lookupApiKey();
+            // Opening the settings is a deliberate act, so unlocking is fine.
+            context.apiKey = (await lookupApiKey({unlock: true})).key;
         } catch (e) {
             console.warn(`llama-swap: reading the API key failed: ${e.message}`);
         }

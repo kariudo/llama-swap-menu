@@ -15,7 +15,7 @@ import {ErrorKind, LlamaSwapClient} from './lib/client.js';
 import {Indicator} from './lib/indicator.js';
 import {ApiKeyDialog} from './lib/keyDialog.js';
 import {ConnectionState, Monitor} from './lib/monitor.js';
-import {lookupApiKey, storeApiKey} from './lib/secret.js';
+import {lookupApiKey, storeApiKey, watchKeyring} from './lib/secret.js';
 import {ServiceController, detectUnits} from './lib/service.js';
 import * as Util from './lib/util.js';
 
@@ -34,6 +34,9 @@ export default class LlamaSwapExtension extends Extension {
         this._dialog = null;
         this._lastConnection = null;
         this._wasActive = false;
+        this._apiKey = '';
+        this._keyringLocked = false;
+        this._keyringWatch = null;
 
         this._client = new LlamaSwapClient();
         this._monitor = new Monitor(this._client);
@@ -46,6 +49,9 @@ export default class LlamaSwapExtension extends Extension {
         });
         this._monitor.connect('changed', () => this._onMonitorChanged());
         this._service.connect('changed', () => this._onServiceChanged());
+        // While the server refuses us, look in the keyring again before each
+        // retry: the key may have become readable or changed meanwhile.
+        this._monitor.refreshCredentials = () => this._refreshCredentials();
 
         for (const key of CONNECTION_KEYS) {
             this._settings.connectObject(
@@ -68,6 +74,7 @@ export default class LlamaSwapExtension extends Extension {
             this._applyService();
             this._applyConnection();
         });
+        this._watchKeyring();
     }
 
     disable() {
@@ -75,6 +82,8 @@ export default class LlamaSwapExtension extends Extension {
         this._cancellable = null;
 
         this._settings.disconnectObject(this);
+        this._keyringWatch?.stop();
+        this._keyringWatch = null;
 
         this._dialog?.destroy();
         this._dialog = null;
@@ -104,6 +113,8 @@ export default class LlamaSwapExtension extends Extension {
             actions: {
                 openPreferences: () => this.openPreferences(),
                 enterApiKey: () => this._promptForApiKey(),
+                unlockKeyring: () => this._unlockKeyring(),
+                isKeyringLocked: () => this._keyringLocked,
                 unloadAll: () => this._unloadAll(),
                 openWebUi: () => this._openWebUi(),
                 editConfig: () => this._editConfig(),
@@ -157,16 +168,11 @@ export default class LlamaSwapExtension extends Extension {
         const settings = this._settings;
         const cancellable = this._cancellable;
 
-        let apiKey = '';
-        try {
-            apiKey = await lookupApiKey(cancellable);
-        } catch (e) {
-            if (cancellable.is_cancelled())
-                return;
-            console.warn(`llama-swap: reading the API key failed: ${e.message}`);
-        }
+        const {key: apiKey, locked} = await this._readKey();
         if (cancellable.is_cancelled())
             return;
+        this._apiKey = apiKey;
+        this._setKeyringLocked(locked);
 
         const baseUrl = Util.normalizeBaseUrl(settings.get_string('server-url'));
         this._monitor.stop();
@@ -182,6 +188,80 @@ export default class LlamaSwapExtension extends Extension {
         });
         if (baseUrl)
             this._monitor.start();
+    }
+
+    /**
+     * Read the key without ever prompting; failures count as "no key".
+     *
+     * @param {object} [options] - passed on to lookupApiKey()
+     * @returns {Promise<{key: string, locked: boolean}>}
+     */
+    async _readKey(options = {}) {
+        try {
+            return await lookupApiKey({cancellable: this._cancellable, ...options});
+        } catch (e) {
+            if (!this._cancellable?.is_cancelled())
+                console.warn(`llama-swap: reading the API key failed: ${e.message}`);
+            return {key: '', locked: false};
+        }
+    }
+
+    _setKeyringLocked(locked) {
+        if (locked === this._keyringLocked)
+            return;
+        this._keyringLocked = locked;
+        this._indicator?.refresh();
+    }
+
+    /**
+     * At login the extension can start before the keyring is unlocked.
+     * Reconnect the moment it opens instead of waiting for a retry.
+     */
+    async _watchKeyring() {
+        const cancellable = this._cancellable;
+        try {
+            const watch = await watchKeyring(() => {
+                if (this._keyringLocked ||
+                    this._monitor?.connection === ConnectionState.UNAUTHORIZED)
+                    this._applyConnection();
+            }, cancellable);
+            if (cancellable.is_cancelled())
+                watch.stop();
+            else
+                this._keyringWatch = watch;
+        } catch (e) {
+            if (!cancellable.is_cancelled())
+                console.debug(`llama-swap: cannot watch the keyring: ${e.message}`);
+        }
+    }
+
+    /** Called by the monitor before it retries after a 401. */
+    async _refreshCredentials() {
+        const cancellable = this._cancellable;
+        const {key, locked} = await this._readKey();
+        if (!cancellable || cancellable.is_cancelled())
+            return;
+
+        this._setKeyringLocked(locked);
+        if (key === this._apiKey)
+            return;
+        this._apiKey = key;
+        const settings = this._settings;
+        this._client.configure({
+            baseUrl: Util.normalizeBaseUrl(settings.get_string('server-url')),
+            apiKey: key,
+            timeout: settings.get_int('request-timeout'),
+            tlsVerify: settings.get_boolean('tls-verify'),
+        });
+    }
+
+    /** Ask the user to unlock the keyring, then reconnect. */
+    async _unlockKeyring() {
+        const cancellable = this._cancellable;
+        await this._readKey({unlock: true});
+        if (cancellable.is_cancelled())
+            return;
+        this._applyConnection();
     }
 
     _applyService() {
@@ -222,6 +302,11 @@ export default class LlamaSwapExtension extends Extension {
         // Always say so when a key is needed: nothing works until it is
         // entered, and the notification is the way to enter it.
         if (connection === ConnectionState.UNAUTHORIZED) {
+            // A locked keyring is not a missing key. It usually opens by
+            // itself moments after login, so stay quiet; the menu offers
+            // to unlock it and we reconnect as soon as it opens.
+            if (this._keyringLocked)
+                return;
             this._notify(
                 _('llama-swap needs an API key'),
                 _('The server rejected the request. Enter the key to connect.'),
