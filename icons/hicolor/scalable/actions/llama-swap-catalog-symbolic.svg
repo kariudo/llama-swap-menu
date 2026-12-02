@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<!-- "catalog" from the GNOME Icon Development Kit by Jakub Steiner, with its
+     strokes converted to filled shapes so GNOME Shell can recolour it. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <rect fill="#222222" x="1" y="5" width="3" height="2"/>
+  <rect fill="#222222" x="0" y="6" width="2" height="7"/>
+  <rect fill="#222222" x="3" y="14" width="10" height="2"/>
+  <rect fill="#222222" x="14" y="6" width="2" height="7"/>
+  <rect fill="#222222" x="12" y="5" width="3" height="2"/>
+  <rect fill="#222222" x="7" y="5" width="2" height="9"/>
+  <rect fill="#222222" x="11" y="1" width="2" height="9"/>
+  <rect fill="#222222" x="3" y="1" width="2" height="9"/>
+  <circle fill="#222222" cx="4" cy="6" r="1"/>
+  <circle fill="#222222" cx="1" cy="6" r="1"/>
+  <circle fill="#222222" cx="12" cy="6" r="1"/>
+  <circle fill="#222222" cx="15" cy="6" r="1"/>
+  <circle fill="#222222" cx="12" cy="1" r="1"/>
+  <circle fill="#222222" cx="8" cy="5" r="1"/>
+  <circle fill="#222222" cx="8" cy="14" r="1"/>
+  <circle fill="#222222" cx="12" cy="10" r="1"/>
+  <circle fill="#222222" cx="4" cy="1" r="1"/>
+  <circle fill="#222222" cx="4" cy="10" r="1"/>
+  <path fill="#222222" d="M12.707 1.707 8.707 5.707 7.293 4.293 11.293.293Z"/>
+  <path fill="#222222" d="M8.707 14.707 12.707 10.707 11.293 9.293 7.293 13.293Z"/>
+  <path fill="#222222" d="M3.293 1.707 7.293 5.707 8.707 4.293 4.707.293Z"/>
+  <path fill="#222222" d="M8.707 13.293 4.707 9.293 3.293 10.707 7.293 14.707Z"/>
+  <path fill="#222222" d="M0 13a3 3 0 0 0 3 3v-2a1 1 0 0 1-1-1Z"/>
+  <path fill="#222222" d="M13 16a3 3 0 0 0 3-3h-2a1 1 0 0 1-1 1Z"/>
+</svg>

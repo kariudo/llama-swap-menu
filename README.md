@@ -173,3 +173,6 @@ Strings are marked with gettext. Run `make pot`, copy
 ## License
 
 [GPL-3.0-or-later](LICENSE)
+
+The catalog icon comes from the GNOME Icon Development Kit by Jakub Steiner
+and is [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
