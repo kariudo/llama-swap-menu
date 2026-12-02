@@ -130,7 +130,7 @@ export default class LlamaSwapExtension extends Extension {
             service: this._service,
             hints: this._hints,
             actions: {
-                openPreferences: () => this.openPreferences(),
+                openPreferences: () => this._openPreferences(),
                 enterApiKey: () => this._promptForApiKey(),
                 unlockKeyring: () => this._unlockKeyring(),
                 isKeyringLocked: () => this._keyringLocked,
@@ -181,6 +181,22 @@ export default class LlamaSwapExtension extends Extension {
             settings.set_string('server-url', found.serverUrl);
         if (found.configPath && !settings.get_user_value('config-path'))
             settings.set_string('config-path', found.configPath);
+    }
+
+    /**
+     * Open the settings, or bring them to the front if they are already
+     * open: asking for them again does not raise a window that is covered.
+     */
+    _openPreferences() {
+        const existing = global.get_window_actors()
+            .map(actor => actor.meta_window)
+            .find(window =>
+                window.get_wm_class()?.includes('org.gnome.Shell.Extensions') &&
+                window.get_title() === this.metadata.name);
+        if (existing)
+            Main.activateWindow(existing);
+        else
+            this.openPreferences();
     }
 
     /** The configuration file doubles as a source of hints about models. */
@@ -540,7 +556,7 @@ export default class LlamaSwapExtension extends Extension {
     }
 
     _editConfig() {
-        const settingsAction = [_('Open Settings'), () => this.openPreferences()];
+        const settingsAction = [_('Open Settings'), () => this._openPreferences()];
         const path = Util.expandPath(this._settings.get_string('config-path')) ||
             Util.defaultConfigPath();
 
