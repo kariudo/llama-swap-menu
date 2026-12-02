@@ -1,0 +1,776 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the llama-swap@kariudo.github.io package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: llama-swap@kariudo.github.io 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 19:44-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: extension.js:44
+msgid "llama-swap request failed"
+msgstr ""
+
+#: extension.js:223
+msgid "llama-swap is reachable again"
+msgstr ""
+
+#: extension.js:225
+msgid "Lost connection to llama-swap"
+msgstr ""
+
+#. Translators: %s is a model name
+#: extension.js:234
+#, javascript-format
+msgid "%s is ready"
+msgstr ""
+
+#. Translators: %s is a model name
+#: extension.js:241
+#, javascript-format
+msgid "%s failed to load"
+msgstr ""
+
+#: extension.js:276 prefs.js:603
+msgid "Cancel"
+msgstr ""
+
+#: extension.js:303
+msgid "Unload all models?"
+msgstr ""
+
+#: extension.js:304
+msgid "Requests that are still running will be interrupted."
+msgstr ""
+
+#: extension.js:305
+msgid "Unload All"
+msgstr ""
+
+#: extension.js:312
+msgid "Could not control the llama-swap service"
+msgstr ""
+
+#. Translators: %s is a systemd unit name
+#: extension.js:323
+#, javascript-format
+msgid "Stop %s?"
+msgstr ""
+
+#: extension.js:324
+msgid ""
+"All loaded models will be unloaded and the server will stop answering "
+"requests."
+msgstr ""
+
+#: extension.js:325
+msgid "Stop"
+msgstr ""
+
+#. Translators: %s is a systemd unit name
+#: extension.js:337
+#, javascript-format
+msgid "Restart %s?"
+msgstr ""
+
+#: extension.js:338
+msgid "All loaded models will be unloaded."
+msgstr ""
+
+#: extension.js:339
+msgid "Restart"
+msgstr ""
+
+#: extension.js:352
+msgid "Could not open the web UI"
+msgstr ""
+
+#: extension.js:357
+msgid "Open Settings"
+msgstr ""
+
+#: extension.js:363
+msgid "Configuration file not found"
+msgstr ""
+
+#. Translators: %s is a file path
+#: extension.js:365
+#, javascript-format
+msgid "%s does not exist. Set the path in Settings."
+msgstr ""
+
+#: extension.js:381
+msgid "Could not open the configuration file"
+msgstr ""
+
+#: prefs.js:75
+msgid "The server rejected the API key"
+msgstr ""
+
+#: prefs.js:77
+msgid "The server address is not valid"
+msgstr ""
+
+#. Translators: %s is a technical error message
+#: prefs.js:80
+#, javascript-format
+msgid "Cannot reach the server: %s"
+msgstr ""
+
+#: prefs.js:137
+msgid "Connection"
+msgstr ""
+
+#: prefs.js:142
+msgid "Server"
+msgstr ""
+
+#: prefs.js:143
+msgid "Where llama-swap is listening."
+msgstr ""
+
+#: prefs.js:148
+msgid "Address"
+msgstr ""
+
+#: prefs.js:158
+msgid "Enter an address such as http://127.0.0.1:8080"
+msgstr ""
+
+#: prefs.js:172
+msgid "API Key"
+msgstr ""
+
+#: prefs.js:186
+msgid "API key saved to the keyring"
+msgstr ""
+
+#: prefs.js:187
+msgid "API key removed"
+msgstr ""
+
+#. Translators: %s is a technical error message
+#: prefs.js:190
+#, javascript-format
+msgid "Could not save the API key: %s"
+msgstr ""
+
+#: prefs.js:196
+msgid "Test Connection"
+msgstr ""
+
+#: prefs.js:197
+msgid "Uses the saved address and API key"
+msgstr ""
+
+#: prefs.js:201
+msgid "Test"
+msgstr ""
+
+#: prefs.js:218
+#, javascript-format
+msgid "%d model"
+msgid_plural "%d models"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Translators: first %s is a version, second "3 models"
+#: prefs.js:222
+#, javascript-format
+msgid "Connected to llama-swap %s · %s"
+msgstr ""
+
+#. Translators: %s is "3 models"
+#: prefs.js:224
+#, javascript-format
+msgid "Connected · %s"
+msgstr ""
+
+#: prefs.js:236
+msgid "Network"
+msgstr ""
+
+#: prefs.js:239
+msgid "Verify TLS Certificates"
+msgstr ""
+
+#: prefs.js:240
+msgid "Turn off only for self-signed certificates you trust"
+msgstr ""
+
+#: prefs.js:243
+msgid "Request Timeout"
+msgstr ""
+
+#: prefs.js:244
+msgid "Seconds to wait for an answer"
+msgstr ""
+
+#: prefs.js:248
+msgid "Updates"
+msgstr ""
+
+#: prefs.js:251
+msgid "Live Updates"
+msgstr ""
+
+#: prefs.js:252
+msgid "Follow the server’s event stream; polling is the fallback"
+msgstr ""
+
+#: prefs.js:255
+msgid "Polling Interval"
+msgstr ""
+
+#: prefs.js:256
+msgid "Seconds between checks when live updates are unavailable"
+msgstr ""
+
+#: prefs.js:268
+msgid "Appearance"
+msgstr ""
+
+#: prefs.js:272
+msgid "Top Bar"
+msgstr ""
+
+#: prefs.js:275
+msgid "Left"
+msgstr ""
+
+#: prefs.js:276
+msgid "Center"
+msgstr ""
+
+#: prefs.js:277
+msgid "Right"
+msgstr ""
+
+#: prefs.js:278
+msgid "Position"
+msgstr ""
+
+#: prefs.js:280
+msgid "Order"
+msgstr ""
+
+#: prefs.js:281
+msgid "0 places the icon first in its section"
+msgstr ""
+
+#: prefs.js:285
+msgid "Show Model Name"
+msgstr ""
+
+#: prefs.js:286
+msgid "Next to the icon while a model is loaded"
+msgstr ""
+
+#: prefs.js:290
+msgid "Maximum Name Length"
+msgstr ""
+
+#: prefs.js:291
+msgid "Longer names end in an ellipsis"
+msgstr ""
+
+#: prefs.js:298
+msgid "Menu"
+msgstr ""
+
+#: prefs.js:301
+msgid "As Reported by the Server"
+msgstr ""
+
+#: prefs.js:302
+msgid "By Name"
+msgstr ""
+
+#: prefs.js:303
+msgid "Running First"
+msgstr ""
+
+#: prefs.js:305
+msgid "Model Order"
+msgstr ""
+
+#: prefs.js:306
+msgid "Pinned models always come first"
+msgstr ""
+
+#: prefs.js:309
+msgid "Filter Field"
+msgstr ""
+
+#: prefs.js:310
+msgid "Shown when there are more than a few models"
+msgstr ""
+
+#: prefs.js:313
+msgid "Show Unlisted Models"
+msgstr ""
+
+#: prefs.js:314
+msgid "Models marked “unlisted” in the llama-swap configuration"
+msgstr ""
+
+#: prefs.js:317
+msgid "Model List Height"
+msgstr ""
+
+#: prefs.js:318
+msgid "Pixels after which the list scrolls"
+msgstr ""
+
+#: prefs.js:329 lib/indicator.js:414
+msgid "Models"
+msgstr ""
+
+#: prefs.js:330
+msgid "Pin models to the top of the menu or hide them from it."
+msgstr ""
+
+#: prefs.js:332
+msgid "Reload from server"
+msgstr ""
+
+#: prefs.js:363
+msgid "No Models"
+msgstr ""
+
+#: prefs.js:364
+msgid "Connect to a server to manage its models here"
+msgstr ""
+
+#: prefs.js:374
+msgid "Not reported by the server"
+msgstr ""
+
+#: prefs.js:383
+msgid "Pin to the top"
+msgstr ""
+
+#: prefs.js:391
+msgid "Hide from the menu"
+msgstr ""
+
+#: prefs.js:429
+msgid "Behavior"
+msgstr ""
+
+#: prefs.js:433
+msgid "Notifications"
+msgstr ""
+
+#: prefs.js:436
+msgid "Model Ready"
+msgstr ""
+
+#: prefs.js:437
+msgid "When a model has finished loading"
+msgstr ""
+
+#: prefs.js:440
+msgid "Load Failed"
+msgstr ""
+
+#: prefs.js:441
+msgid "When a model could not be loaded"
+msgstr ""
+
+#: prefs.js:444
+msgid "Connection Changes"
+msgstr ""
+
+#: prefs.js:445
+msgid "When the server becomes unreachable or comes back"
+msgstr ""
+
+#: prefs.js:448
+msgid "Confirmations"
+msgstr ""
+
+#: prefs.js:451
+msgid "Unloading All Models"
+msgstr ""
+
+#: prefs.js:452
+msgid "Ask before unloading everything at once"
+msgstr ""
+
+#: prefs.js:455
+msgid "Stopping the Service"
+msgstr ""
+
+#: prefs.js:456
+msgid "Ask before stopping or restarting the systemd unit"
+msgstr ""
+
+#: prefs.js:467
+msgid "Service"
+msgstr ""
+
+#: prefs.js:472
+msgid "systemd Unit"
+msgstr ""
+
+#: prefs.js:473
+msgid "Start, stop and restart llama-swap from the menu."
+msgstr ""
+
+#: prefs.js:478
+msgid "Manage Service"
+msgstr ""
+
+#: prefs.js:479
+msgid "Show the unit and its controls in the menu"
+msgstr ""
+
+#: prefs.js:488
+msgid "User"
+msgstr ""
+
+#: prefs.js:489
+msgid "System"
+msgstr ""
+
+#: prefs.js:491
+msgid "Scope"
+msgstr ""
+
+#: prefs.js:492
+msgid "System units ask for authentication"
+msgstr ""
+
+#: prefs.js:496
+msgid "Unit Name"
+msgstr ""
+
+#: prefs.js:510
+msgid "Status"
+msgstr ""
+
+#: prefs.js:512
+msgid "Detect"
+msgstr ""
+
+#: prefs.js:513
+msgid "Look for a llama-swap unit"
+msgstr ""
+
+#: prefs.js:521
+msgid "No unit set"
+msgstr ""
+
+#: prefs.js:525
+msgid "Unit not found in this scope"
+msgstr ""
+
+#: prefs.js:527
+msgid "Checking…"
+msgstr ""
+
+#. Translators: systemd states, e.g. "active (running)"
+#: prefs.js:529
+#, javascript-format
+msgid "%s (%s)"
+msgstr ""
+
+#: prefs.js:556
+msgid "No llama-swap unit found"
+msgstr ""
+
+#. Translators: %s is a systemd unit name
+#: prefs.js:584
+#, javascript-format
+msgid "Using %s"
+msgstr ""
+
+#: prefs.js:586
+#, javascript-format
+msgid "Using %s. Also use its address and config file?"
+msgstr ""
+
+#: prefs.js:587
+msgid "Apply"
+msgstr ""
+
+#: prefs.js:596
+msgid "Several Units Found"
+msgstr ""
+
+#: prefs.js:597
+msgid "Choose the unit that runs llama-swap."
+msgstr ""
+
+#: prefs.js:600
+msgid "system"
+msgstr ""
+
+#: prefs.js:600
+msgid "user"
+msgstr ""
+
+#: prefs.js:616
+msgid "Configuration File"
+msgstr ""
+
+#: prefs.js:617
+msgid "Opened by “Edit Configuration” in the menu."
+msgstr ""
+
+#: prefs.js:621
+msgid "File"
+msgstr ""
+
+#: prefs.js:624
+msgid "Use the default location"
+msgstr ""
+
+#: prefs.js:631
+msgid "Choose a file"
+msgstr ""
+
+#: prefs.js:633
+msgid "llama-swap Configuration"
+msgstr ""
+
+#: prefs.js:657
+msgid "Default Application"
+msgstr ""
+
+#: prefs.js:658
+msgid "Custom Command"
+msgstr ""
+
+#: prefs.js:659
+msgid "Open With"
+msgstr ""
+
+#: prefs.js:663
+#, javascript-format
+msgid "Command (%f is the file)"
+msgstr ""
+
+#: prefs.js:673
+msgid "That command cannot be parsed"
+msgstr ""
+
+#: lib/indicator.js:39
+msgid "just now"
+msgstr ""
+
+#: lib/indicator.js:41
+#, javascript-format
+msgid "%d min"
+msgid_plural "%d min"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/indicator.js:43
+#, javascript-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/indicator.js:45
+#, javascript-format
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/indicator.js:54
+#, javascript-format
+msgid "Ready · up %s"
+msgstr ""
+
+#: lib/indicator.js:55
+msgid "Ready"
+msgstr ""
+
+#: lib/indicator.js:57 lib/indicator.js:250
+msgid "Loading…"
+msgstr ""
+
+#: lib/indicator.js:59 lib/indicator.js:252
+msgid "Unloading…"
+msgstr ""
+
+#: lib/indicator.js:67
+msgid "Unavailable"
+msgstr ""
+
+#: lib/indicator.js:69
+msgid "Unit not found"
+msgstr ""
+
+#: lib/indicator.js:74
+msgid "Active"
+msgstr ""
+
+#: lib/indicator.js:76
+msgid "Starting…"
+msgstr ""
+
+#: lib/indicator.js:78
+msgid "Stopping…"
+msgstr ""
+
+#: lib/indicator.js:80
+msgid "Failed"
+msgstr ""
+
+#: lib/indicator.js:82
+msgid "Stopped"
+msgstr ""
+
+#: lib/indicator.js:84
+msgid "Unknown"
+msgstr ""
+
+#: lib/indicator.js:153
+msgid "Settings"
+msgstr ""
+
+#. Translators: %s is a model name
+#: lib/indicator.js:215
+#, javascript-format
+msgid "Cancel loading %s"
+msgstr ""
+
+#. Translators: %s is a model name
+#: lib/indicator.js:217
+#, javascript-format
+msgid "Unload %s"
+msgstr ""
+
+#. Translators: %s is a model name
+#: lib/indicator.js:232
+#, javascript-format
+msgid "Unpin %s"
+msgstr ""
+
+#: lib/indicator.js:232
+#, javascript-format
+msgid "Pin %s"
+msgstr ""
+
+#: lib/indicator.js:248 lib/indicator.js:407
+msgid "Running"
+msgstr ""
+
+#: lib/indicator.js:304
+msgid "Start service"
+msgstr ""
+
+#: lib/indicator.js:306
+msgid "Restart service"
+msgstr ""
+
+#: lib/indicator.js:308
+msgid "Stop service"
+msgstr ""
+
+#: lib/indicator.js:315
+msgid "system unit"
+msgstr ""
+
+#: lib/indicator.js:315
+msgid "user unit"
+msgstr ""
+
+#: lib/indicator.js:339
+msgid "llama-swap"
+msgstr ""
+
+#: lib/indicator.js:423
+msgid "Filter models"
+msgstr ""
+
+#: lib/indicator.js:457
+msgid "Unload All Models"
+msgstr ""
+
+#: lib/indicator.js:462
+msgid "Open Web UI"
+msgstr ""
+
+#: lib/indicator.js:467
+msgid "Edit Configuration"
+msgstr ""
+
+#: lib/indicator.js:537
+msgid "The server rejected the API key. Set it in Settings."
+msgstr ""
+
+#: lib/indicator.js:540
+msgid "The llama-swap service is not running."
+msgstr ""
+
+#: lib/indicator.js:541
+msgid "The server cannot be reached."
+msgstr ""
+
+#: lib/indicator.js:543
+msgid "Connecting to the server…"
+msgstr ""
+
+#: lib/indicator.js:545
+msgid "No server address is configured. Set one in Settings."
+msgstr ""
+
+#: lib/indicator.js:555
+msgid "Connected"
+msgstr ""
+
+#: lib/indicator.js:562
+msgid "Connecting…"
+msgstr ""
+
+#: lib/indicator.js:565
+msgid "Not authorized"
+msgstr ""
+
+#: lib/indicator.js:569
+msgid "Service stopped"
+msgstr ""
+
+#: lib/indicator.js:570
+msgid "Unreachable"
+msgstr ""
+
+#: lib/indicator.js:573
+msgid "Not configured"
+msgstr ""
+
+#: lib/indicator.js:636
+msgid "No models loaded"
+msgstr ""
+
+#: lib/indicator.js:668
+#, javascript-format
+msgid "%d available"
+msgid_plural "%d available"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/indicator.js:672
+msgid "No models configured"
+msgstr ""
+
+#: lib/indicator.js:673
+msgid "No matching models"
+msgstr ""
