@@ -110,6 +110,36 @@ check('hours', Util.coarseDuration(3 * 3_600_000), {value: 3, unit: 'hours'});
 check('days', Util.coarseDuration(50 * 3_600_000), {value: 2, unit: 'days'});
 check('negative is clamped', Util.coarseDuration(-5), {value: 0, unit: 'seconds'});
 
+// modelTraits
+check('no information, no traits', Util.modelTraits({id: 'plain'}), []);
+check('tool calling', Util.modelTraits({capabilities: {function_calling: true}}), ['tools']);
+check('vision is image input with text output',
+    Util.modelTraits({architecture: {input_modalities: ['text', 'image'], output_modalities: ['text']}}),
+    ['vision']);
+check('image generation',
+    Util.modelTraits({capabilities: {image_generation: true}, architecture: {output_modalities: ['image']}}),
+    ['image']);
+check('image-to-image is not vision',
+    Util.modelTraits({capabilities: {image_to_image: true}, architecture: {input_modalities: ['image'], output_modalities: ['image']}}),
+    ['image']);
+check('speech', Util.modelTraits({capabilities: {audio_speech: true}}), ['speech']);
+check('transcription from modalities',
+    Util.modelTraits({architecture: {input_modalities: ['audio'], output_modalities: ['text']}}),
+    ['transcription']);
+check('embeddings and reranker',
+    Util.modelTraits({capabilities: {embeddings: true, reranker: true}}), ['embeddings', 'reranker']);
+check('traits keep a stable order',
+    Util.modelTraits({capabilities: {reranker: true, function_calling: true}}), ['tools', 'reranker']);
+check('null entry is tolerated', Util.modelTraits(null), []);
+
+// formatContextLength
+check('unknown context', Util.formatContextLength(0), '');
+check('small context', Util.formatContextLength(512), '512');
+check('8K context', Util.formatContextLength(8192), '8K');
+check('128K context', Util.formatContextLength(131072), '128K');
+check('1M context', Util.formatContextLength(1048576), '1M');
+check('missing context', Util.formatContextLength(undefined), '');
+
 // SseParser
 {
     const parser = new Util.SseParser();

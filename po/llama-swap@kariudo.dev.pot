@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llama-swap@kariudo.dev 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 23:18-0500\n"
+"POT-Creation-Date: 2026-12-01 23:26-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -81,7 +81,7 @@ msgstr ""
 msgid "Requests that are still running will be interrupted."
 msgstr ""
 
-#: extension.js:458 lib/indicator.js:485
+#: extension.js:458 lib/indicator.js:525
 msgid "Unload All"
 msgstr ""
 
@@ -595,226 +595,260 @@ msgid "That command cannot be parsed"
 msgstr ""
 
 #: lib/indicator.js:39
-msgid "just now"
+msgid "Tool calling"
+msgstr ""
+
+#: lib/indicator.js:40
+msgid "Vision"
 msgstr ""
 
 #: lib/indicator.js:41
+msgid "Image generation"
+msgstr ""
+
+#: lib/indicator.js:42
+msgid "Speech"
+msgstr ""
+
+#: lib/indicator.js:43
+msgid "Transcription"
+msgstr ""
+
+#: lib/indicator.js:44
+msgid "Embeddings"
+msgstr ""
+
+#: lib/indicator.js:45
+msgid "Reranker"
+msgstr ""
+
+#: lib/indicator.js:52
+msgid "just now"
+msgstr ""
+
+#: lib/indicator.js:54
 #, javascript-format
 msgid "%d min"
 msgid_plural "%d min"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/indicator.js:43
+#: lib/indicator.js:56
 #, javascript-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/indicator.js:45
+#: lib/indicator.js:58
 #, javascript-format
 msgid "%d day"
 msgid_plural "%d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/indicator.js:54
+#: lib/indicator.js:67
 #, javascript-format
 msgid "Ready · up %s"
 msgstr ""
 
-#: lib/indicator.js:55
+#: lib/indicator.js:68
 msgid "Ready"
 msgstr ""
 
-#: lib/indicator.js:57
+#: lib/indicator.js:70
 msgid "Loading…"
 msgstr ""
 
-#: lib/indicator.js:59
+#: lib/indicator.js:72
 msgid "Unloading…"
 msgstr ""
 
-#: lib/indicator.js:67
+#: lib/indicator.js:80
 msgid "Unavailable"
 msgstr ""
 
-#: lib/indicator.js:69
+#: lib/indicator.js:82
 msgid "Unit not found"
 msgstr ""
 
-#: lib/indicator.js:74
+#: lib/indicator.js:87
 msgid "Active"
 msgstr ""
 
-#: lib/indicator.js:76
+#: lib/indicator.js:89
 msgid "Starting…"
 msgstr ""
 
-#: lib/indicator.js:78
+#: lib/indicator.js:91
 msgid "Stopping…"
 msgstr ""
 
-#: lib/indicator.js:80
+#: lib/indicator.js:93
 msgid "Failed"
 msgstr ""
 
-#: lib/indicator.js:82
+#: lib/indicator.js:95
 msgid "Stopped"
 msgstr ""
 
-#: lib/indicator.js:84
+#: lib/indicator.js:97
 msgid "Unknown"
 msgstr ""
 
-#: lib/indicator.js:155
+#: lib/indicator.js:168
 msgid "Settings"
 msgstr ""
 
 #. Translators: %s is a model name
-#: lib/indicator.js:218
+#: lib/indicator.js:231
 #, javascript-format
 msgid "Cancel loading %s"
 msgstr ""
 
 #. Translators: %s is a model name
-#: lib/indicator.js:220
+#: lib/indicator.js:233
 #, javascript-format
 msgid "Unload %s"
 msgstr ""
 
 #. Translators: %s is a model name
-#: lib/indicator.js:237
+#: lib/indicator.js:250
 #, javascript-format
 msgid "Unpin %s"
 msgstr ""
 
-#: lib/indicator.js:237
+#: lib/indicator.js:250
 #, javascript-format
 msgid "Pin %s"
 msgstr ""
 
-#: lib/indicator.js:295
+#. Translators: %s is a context window size such as "8K"
+#: lib/indicator.js:283
+#, javascript-format
+msgid "%s context"
+msgstr ""
+
+#: lib/indicator.js:336
 msgid "Restart service"
 msgstr ""
 
 #. Translators: %s is a systemd unit name
-#: lib/indicator.js:336
+#: lib/indicator.js:377
 #, javascript-format
 msgid "Stop %s"
 msgstr ""
 
 #. Translators: %s is a systemd unit name
-#: lib/indicator.js:338
+#: lib/indicator.js:379
 #, javascript-format
 msgid "Start %s"
 msgstr ""
 
-#: lib/indicator.js:357
+#: lib/indicator.js:398
 msgid "llama-swap"
 msgstr ""
 
-#: lib/indicator.js:424 lib/indicator.js:578
+#: lib/indicator.js:465 lib/indicator.js:618
 msgid "Enter API Key…"
 msgstr ""
 
-#: lib/indicator.js:431
+#: lib/indicator.js:472
 msgid "Running"
 msgstr ""
 
-#: lib/indicator.js:440
+#: lib/indicator.js:481
 msgid "Load a Model"
 msgstr ""
 
-#: lib/indicator.js:460
+#: lib/indicator.js:500
 msgid "Filter models"
 msgstr ""
 
-#: lib/indicator.js:503
+#: lib/indicator.js:543
 msgid "Open Web UI"
 msgstr ""
 
-#: lib/indicator.js:505
+#: lib/indicator.js:545
 msgid "Edit Configuration"
 msgstr ""
 
-#: lib/indicator.js:577
+#: lib/indicator.js:617
 msgid "Unlock Keyring…"
 msgstr ""
 
-#: lib/indicator.js:586
+#: lib/indicator.js:626
 #, javascript-format
 msgid "%d loaded"
 msgid_plural "%d loaded"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/indicator.js:610
+#: lib/indicator.js:650
 msgid "The API key is in a locked keyring."
 msgstr ""
 
-#: lib/indicator.js:611
+#: lib/indicator.js:651
 msgid "The server needs a valid API key."
 msgstr ""
 
-#: lib/indicator.js:614
+#: lib/indicator.js:654
 msgid "The llama-swap service is not running."
 msgstr ""
 
-#: lib/indicator.js:615
+#: lib/indicator.js:655
 msgid "The server cannot be reached."
 msgstr ""
 
-#: lib/indicator.js:617
+#: lib/indicator.js:657
 msgid "Connecting to the server…"
 msgstr ""
 
-#: lib/indicator.js:619
+#: lib/indicator.js:659
 msgid "No server address is configured. Set one in Settings."
 msgstr ""
 
-#: lib/indicator.js:629
+#: lib/indicator.js:669
 msgid "Connected"
 msgstr ""
 
-#: lib/indicator.js:636
+#: lib/indicator.js:676
 msgid "Connecting…"
 msgstr ""
 
-#: lib/indicator.js:640
+#: lib/indicator.js:680
 msgid "Keyring locked"
 msgstr ""
 
-#: lib/indicator.js:641
+#: lib/indicator.js:681
 msgid "API key required"
 msgstr ""
 
-#: lib/indicator.js:645
+#: lib/indicator.js:685
 msgid "Service stopped"
 msgstr ""
 
-#: lib/indicator.js:646
+#: lib/indicator.js:686
 msgid "Unreachable"
 msgstr ""
 
-#: lib/indicator.js:649
+#: lib/indicator.js:689
 msgid "Not configured"
 msgstr ""
 
-#: lib/indicator.js:712
+#: lib/indicator.js:752
 msgid "No models loaded"
 msgstr ""
 
-#: lib/indicator.js:748
+#: lib/indicator.js:788
 msgid "No matching models"
 msgstr ""
 
-#: lib/indicator.js:750
+#: lib/indicator.js:790
 msgid "No models configured"
 msgstr ""
 
-#: lib/indicator.js:752
+#: lib/indicator.js:792
 msgid "All models are loaded"
 msgstr ""
 

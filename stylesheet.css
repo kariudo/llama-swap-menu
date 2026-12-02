@@ -77,8 +77,15 @@
 }
 
 .llama-swap-filter-item {
-    padding-top: 2px;
+    padding-top: 10px;
     padding-bottom: 6px;
+}
+
+/* Capability badges on the models that can be loaded. */
+.llama-swap-badges {
+    spacing: 6px;
+    font-size: 0.85em;
+    opacity: 0.6;
 }
 
 /* State dots: the label next to them always says the same in words. */
@@ -122,4 +129,10 @@
 .llama-swap-round-button {
     padding: 1.09em;
     border-radius: 999px;
+}
+
+/* The stock theme barely changes a disabled toggle; fade it the way
+   disabled controls are elsewhere on the desktop. */
+.llama-swap-pills .quick-toggle:insensitive {
+    opacity: 0.5;
 }
