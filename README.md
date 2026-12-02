@@ -31,17 +31,17 @@ service that runs it.
 
 ### From a release
 
-Download `llama-swap@kariudo.github.io.shell-extension.zip` from the
+Download `llama-swap@kariudo.dev.shell-extension.zip` from the
 [releases page](https://github.com/kariudo/llama-swap-gnome-extension/releases), then:
 
 ```sh
-gnome-extensions install --force llama-swap@kariudo.github.io.shell-extension.zip
+gnome-extensions install --force llama-swap@kariudo.dev.shell-extension.zip
 ```
 
 Log out and back in, then enable it:
 
 ```sh
-gnome-extensions enable llama-swap@kariudo.github.io
+gnome-extensions enable llama-swap@kariudo.dev
 ```
 
 ### From source
@@ -69,7 +69,7 @@ If your server requires an API key, the extension notices and asks for it: a
 notification and the menu both offer **Enter API Key**. The key is checked
 against the server before it is saved, and it is kept in the GNOME keyring.
 You can change or remove it later under **Connection** in the settings
-(`gnome-extensions prefs llama-swap@kariudo.github.io`), where **Test
+(`gnome-extensions prefs llama-swap@kariudo.dev`), where **Test
 Connection** tells you whether the address and key work.
 
 ## Settings
@@ -105,7 +105,7 @@ The API key, when set, is sent as `Authorization: Bearer …`.
 npm install            # ESLint only; the extension has no runtime dependencies
 make check             # lint, unit tests, schema validation
 make test-integration  # client and monitor against a private llama-swap
-make pack              # build/llama-swap@kariudo.github.io.shell-extension.zip
+make pack              # build/llama-swap@kariudo.dev.shell-extension.zip
 make nested            # install, then start a throwaway GNOME Shell in a window
 ```
 
@@ -154,7 +154,7 @@ accepts; uploading there is a manual step for now.
 ### Translations
 
 Strings are marked with gettext. Run `make pot`, copy
-`po/llama-swap@kariudo.github.io.pot` to `po/<language>.po`, translate, and
+`po/llama-swap@kariudo.dev.pot` to `po/<language>.po`, translate, and
 `make pack` compiles it into the zip.
 
 ## License

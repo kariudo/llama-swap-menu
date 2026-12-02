@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<schemalist gettext-domain="llama-swap@kariudo.github.io">
+<schemalist gettext-domain="llama-swap@kariudo.dev">
   <enum id="org.gnome.shell.extensions.llama-swap.PanelPosition">
     <value value="0" nick="left"/>
     <value value="1" nick="center"/>

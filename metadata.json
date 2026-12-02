@@ -1,10 +1,10 @@
 {
-  "uuid": "llama-swap@kariudo.github.io",
+  "uuid": "llama-swap@kariudo.dev",
   "name": "llama-swap Indicator",
   "description": "See what llama-swap is running, load and unload models, and control its service from the top bar.",
   "shell-version": ["51"],
   "url": "https://github.com/kariudo/llama-swap-gnome-extension",
   "settings-schema": "org.gnome.shell.extensions.llama-swap",
-  "gettext-domain": "llama-swap@kariudo.github.io",
+  "gettext-domain": "llama-swap@kariudo.dev",
   "version-name": "0.1.0"
 }
