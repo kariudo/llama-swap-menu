@@ -564,29 +564,38 @@ export default class LlamaSwapExtension extends Extension {
         const settingsAction = [_('Open Settings'), () => this._openPreferences()];
         const path = Util.expandPath(this._settings.get_string('config-path')) ||
             Util.defaultConfigPath();
+        const file = Gio.File.new_for_path(path);
+        const cancellable = this._cancellable;
 
-        if (!GLib.file_test(path, GLib.FileTest.EXISTS)) {
-            this._notify(
-                _('Configuration file not found'),
-                // Translators: %s is a file path
-                _('%s does not exist. Set the path in Settings.').format(path),
-                [settingsAction]);
-            return;
-        }
+        file.query_info_async(
+            Gio.FILE_ATTRIBUTE_STANDARD_TYPE, Gio.FileQueryInfoFlags.NONE,
+            GLib.PRIORITY_DEFAULT, cancellable, (source, result) => {
+                try {
+                    source.query_info_finish(result);
+                } catch (e) {
+                    if (cancellable.is_cancelled())
+                        return;
+                    this._notify(
+                        _('Configuration file not found'),
+                        // Translators: %s is a file path
+                        _('%s does not exist. Set the path in Settings.').format(path),
+                        [settingsAction]);
+                    return;
+                }
 
-        try {
-            if (this._settings.get_string('editor-mode') === 'custom') {
-                ShellUtil.trySpawn(Util.buildEditorArgv(
-                    this._settings.get_string('editor-command'), path));
-            } else {
-                Gio.AppInfo.launch_default_for_uri(
-                    Gio.File.new_for_path(path).get_uri(),
-                    global.create_app_launch_context(0, -1));
-            }
-        } catch (e) {
-            this._notify(
-                _('Could not open the configuration file'), e.message,
-                [settingsAction]);
-        }
+                try {
+                    if (this._settings.get_string('editor-mode') === 'custom') {
+                        ShellUtil.trySpawn(Util.buildEditorArgv(
+                            this._settings.get_string('editor-command'), path));
+                    } else {
+                        Gio.AppInfo.launch_default_for_uri(
+                            file.get_uri(), global.create_app_launch_context(0, -1));
+                    }
+                } catch (e) {
+                    this._notify(
+                        _('Could not open the configuration file'), e.message,
+                        [settingsAction]);
+                }
+            });
     }
 }
