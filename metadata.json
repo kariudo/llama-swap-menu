@@ -6,5 +6,5 @@
   "url": "https://github.com/kariudo/llama-swap-menu",
   "settings-schema": "org.gnome.shell.extensions.llama-swap-menu",
   "gettext-domain": "llama-swap-menu@kariudo.dev",
-  "version-name": "1.0.1"
+  "version-name": "1.0.2"
 }
