@@ -1,0 +1,216 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// End-to-end test of the client and monitor against a real llama-swap
+// started on a spare port with stand-in upstreams.
+//
+// Run with: gjs -m tests/integration.js   (needs llama-swap and python3)
+
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import System from 'system';
+
+import {ErrorKind, LlamaSwapClient} from '../lib/client.js';
+import {ConnectionState, Monitor} from '../lib/monitor.js';
+
+const PORT = 19937;
+const API_KEY = 'integration-test-key';
+const BASE_URL = `http://127.0.0.1:${PORT}`;
+
+const here = GLib.path_get_dirname(
+    GLib.filename_from_uri(import.meta.url)[0]);
+const upstream = GLib.build_filenamev([here, 'fixtures', 'fake-upstream.py']);
+
+let failures = 0;
+let count = 0;
+
+function check(name, condition, detail = '') {
+    count++;
+    if (condition)
+        return;
+    failures++;
+    printerr(`FAIL ${name} ${detail}`);
+}
+
+function sleep(ms) {
+    return new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+}
+
+async function waitFor(name, predicate, timeoutMs = 15000) {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+        if (predicate())
+            return true;
+        // eslint-disable-next-line no-await-in-loop
+        await sleep(50);
+    }
+    check(name, false, '(timed out)');
+    return false;
+}
+
+function startServer(dir) {
+    const config = GLib.build_filenamev([dir, 'config.yaml']);
+    GLib.file_set_contents(config, `
+healthCheckTimeout: 30
+startPort: ${PORT + 10}
+apiKeys:
+  - ${API_KEY}
+models:
+  slow-model:
+    cmd: python3 ${upstream} \${PORT} 2
+    name: "Slow Model"
+  quick-model:
+    cmd: python3 ${upstream} \${PORT}
+  broken-model:
+    cmd: python3 -c "import sys; sys.exit(3)" \${PORT}
+`);
+    return Gio.Subprocess.new(
+        ['llama-swap', '-config', config, '-listen', `127.0.0.1:${PORT}`],
+        Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
+}
+
+async function testClient() {
+    const client = new LlamaSwapClient();
+
+    client.configure({baseUrl: BASE_URL, apiKey: '', timeout: 5});
+    let error = null;
+    await client.getModels().catch(e => (error = e));
+    check('missing key is reported as unauthorized',
+        error?.kind === ErrorKind.UNAUTHORIZED, `(${error?.kind})`);
+
+    client.configure({baseUrl: 'http://127.0.0.1:1', apiKey: API_KEY, timeout: 5});
+    error = null;
+    await client.getModels().catch(e => (error = e));
+    check('closed port is reported as unreachable',
+        error?.kind === ErrorKind.UNREACHABLE, `(${error?.kind})`);
+
+    client.configure({baseUrl: null});
+    error = null;
+    await client.getModels().catch(e => (error = e));
+    check('missing address is reported',
+        error?.kind === ErrorKind.NOT_CONFIGURED, `(${error?.kind})`);
+
+    client.configure({baseUrl: BASE_URL, apiKey: API_KEY, timeout: 5});
+    const version = await client.getVersion();
+    check('version is reported', /^v?\d/u.test(version ?? ''), `(${version})`);
+
+    const models = await client.getModels();
+    check('all models are listed', models.length === 3, `(${models.length})`);
+    check('models start stopped', models.every(m => m.state === 'stopped'));
+    check('names are carried over',
+        models.find(m => m.id === 'slow-model')?.name === 'Slow Model');
+
+    error = null;
+    await client.loadModel('no-such-model').catch(e => (error = e));
+    check('loading an unknown model fails', error?.kind === ErrorKind.HTTP, `(${error?.kind})`);
+
+    client.destroy();
+}
+
+async function testMonitor(useEvents) {
+    const mode = useEvents ? 'events' : 'polling';
+    const client = new LlamaSwapClient();
+    client.configure({baseUrl: BASE_URL, apiKey: API_KEY, timeout: 5});
+    const monitor = new Monitor(client);
+    monitor.configure({useEvents, pollInterval: 1});
+
+    const ready = [];
+    const failed = [];
+    monitor.connect('model-ready', model => ready.push(model.id));
+    monitor.connect('load-failed', id => failed.push(id));
+
+    monitor.start();
+    await waitFor(`${mode}: connects`,
+        () => monitor.connection === ConnectionState.CONNECTED);
+    check(`${mode}: version known`, Boolean(monitor.version));
+    check(`${mode}: models known`, monitor.models.length === 3);
+    if (useEvents)
+        await waitFor(`${mode}: stream opens`, () => monitor.liveUpdates);
+    else
+        check(`${mode}: no stream`, !monitor.liveUpdates);
+
+    const state = id => monitor.models.find(m => m.id === id)?.state;
+
+    const loading = monitor.loadModel('slow-model');
+    check(`${mode}: load is pending at once`, monitor.isLoadPending('slow-model'));
+    await waitFor(`${mode}: starting state is seen`, () => state('slow-model') === 'starting');
+    await loading;
+    await waitFor(`${mode}: ready state is seen`, () => state('slow-model') === 'ready');
+    check(`${mode}: pending flag is cleared`, !monitor.isLoadPending('slow-model'));
+    check(`${mode}: ready signal fired once`, ready.join() === 'slow-model', `(${ready})`);
+    check(`${mode}: active models`, monitor.activeModels.map(m => m.id).join() === 'slow-model');
+
+    await monitor.unloadModel('slow-model');
+    await waitFor(`${mode}: unload is seen`, () => state('slow-model') === 'stopped');
+
+    await monitor.loadModel('broken-model');
+    check(`${mode}: failed load is reported`, failed.join() === 'broken-model', `(${failed})`);
+
+    // Cancelling a load part-way through.
+    const cancelled = monitor.loadModel('slow-model');
+    await waitFor(`${mode}: second load starts`, () => state('slow-model') === 'starting');
+    await monitor.unloadModel('slow-model');
+    await cancelled;
+    await waitFor(`${mode}: cancelled load ends stopped`, () => state('slow-model') === 'stopped');
+    check(`${mode}: cancelling is not a failure`, failed.join() === 'broken-model', `(${failed})`);
+
+    await monitor.loadModel('quick-model');
+    await waitFor(`${mode}: quick model ready`, () => state('quick-model') === 'ready');
+    await monitor.unloadAll();
+    await waitFor(`${mode}: unload all`, () => monitor.activeModels.length === 0);
+
+    monitor.destroy();
+    check(`${mode}: stopped monitor is disabled`,
+        monitor.connection === ConnectionState.DISABLED);
+    client.destroy();
+}
+
+async function testReconnect() {
+    const client = new LlamaSwapClient();
+    client.configure({baseUrl: 'http://127.0.0.1:1', apiKey: API_KEY, timeout: 2});
+    const monitor = new Monitor(client);
+    monitor.configure({useEvents: true, pollInterval: 1});
+    monitor.start();
+    await waitFor('unreachable server is noticed',
+        () => monitor.connection === ConnectionState.UNREACHABLE);
+    check('an error message is kept', Boolean(monitor.error));
+
+    client.configure({baseUrl: BASE_URL, apiKey: 'wrong', timeout: 2});
+    monitor.restart();
+    await waitFor('wrong key is noticed',
+        () => monitor.connection === ConnectionState.UNAUTHORIZED);
+
+    client.configure({baseUrl: BASE_URL, apiKey: API_KEY, timeout: 2});
+    monitor.restart();
+    await waitFor('recovers after reconfiguring',
+        () => monitor.connection === ConnectionState.CONNECTED);
+    monitor.destroy();
+    client.destroy();
+}
+
+const loop = new GLib.MainLoop(null, false);
+const dir = GLib.dir_make_tmp('llama-swap-test-XXXXXX');
+const server = startServer(dir);
+
+(async () => {
+    try {
+        await sleep(1500);
+        await testClient();
+        await testMonitor(true);
+        await testMonitor(false);
+        await testReconnect();
+    } catch (e) {
+        failures++;
+        printerr(`ERROR ${e.message}\n${e.stack}`);
+    } finally {
+        server.force_exit();
+        GLib.spawn_command_line_sync(`rm -rf ${GLib.shell_quote(dir)}`);
+        loop.quit();
+    }
+})();
+
+loop.run();
+print(`${count - failures}/${count} integration checks passed`);
+System.exit(failures ? 1 : 0);
