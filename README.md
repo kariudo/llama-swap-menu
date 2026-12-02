@@ -106,8 +106,20 @@ npm install            # ESLint only; the extension has no runtime dependencies
 make check             # lint, unit tests, schema validation
 make test-integration  # client and monitor against a private llama-swap
 make pack              # build/llama-swap@kariudo.dev.shell-extension.zip
-make nested            # install, then start a throwaway GNOME Shell in a window
+make nested            # try it in a GNOME Shell window, without logging out
 ```
+
+`make nested` starts a second GNOME Shell in a window, with its own profile:
+your real settings, extensions and keyring are neither loaded nor changed.
+Point it at a server with `make nested ARGS="--server http://127.0.0.1:8080"`
+(remembered afterwards) and wipe the profile with `ARGS=--reset`.
+
+The window needs the `mutter-devkit` viewer. Where the host lacks it, as on
+image-based systems such as Silverblue or Bazzite, `tools/nested.sh` runs
+GNOME Shell from a [distrobox](https://distrobox.it/) named `gnome-devkit`
+and creates it on first use. Two things cannot be tested this way: service
+control, because the nested session has no user systemd, and your real
+keyring, because API keys go to a throwaway one inside the profile.
 
 `make test-integration` starts its own llama-swap on port 19937 with stand-in
 upstreams, so it never touches a server you are running. It needs `llama-swap`
@@ -129,6 +141,7 @@ and `python3` on the `PATH`.
 | `schemas/` | GSettings schema |
 | `icons/` | Symbolic icons |
 | `po/` | Translations (`make pot` refreshes the template) |
+| `tools/nested.sh` | Nested GNOME Shell for trying changes |
 
 `lib/client.js`, `lib/monitor.js`, `lib/service.js`, `lib/secret.js` and
 `lib/util.js` import neither shell nor GTK modules, so they run under plain

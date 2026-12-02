@@ -76,9 +76,10 @@ pot:
 		--add-comments=Translators --keyword=_ --keyword=ngettext:1,2 \
 		--output=po/$(DOMAIN).pot $(SOURCES)
 
-# A throwaway GNOME Shell in a window, for trying changes without logging out.
-nested: install
-	dbus-run-session -- gnome-shell --devkit
+# GNOME Shell in a window with its own profile, for trying changes without
+# logging out. Pass options with ARGS, e.g. make nested ARGS="--server URL".
+nested: pack
+	tools/nested.sh $(ARGS)
 
 clean:
 	rm -rf "$(BUILD)"
