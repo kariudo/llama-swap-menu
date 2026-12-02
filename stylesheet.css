@@ -136,3 +136,7 @@
 .llama-swap-pills .quick-toggle:insensitive {
     opacity: 0.5;
 }
+
+.llama-swap-pills .quick-toggle-has-menu .quick-toggle.llama-swap-pill-alone {
+    border-radius: 999px;
+}

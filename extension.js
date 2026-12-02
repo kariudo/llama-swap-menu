@@ -47,18 +47,20 @@ export default class LlamaSwapExtension extends Extension {
         this._detailsCache = new DetailsCache(this.uuid);
         this._cacheLoaded = this._detailsCache.load(this._cancellable);
 
-        this._monitor.connect('model-ready', model => this._onModelReady(model));
-        this._monitor.connect('load-failed', (id, error) => this._onLoadFailed(id, error));
-        this._monitor.connect('action-failed', error => {
-            this._notify(_('llama-swap request failed'), error.message);
-        });
-        this._monitor.connect('changed', () => this._onMonitorChanged());
-        this._monitor.connect('details-changed', () => {
-            const server = this._client.baseUrl;
-            if (server)
-                this._detailsCache.set(server, this._monitor.exportDetails());
-        });
-        this._service.connect('changed', () => this._onServiceChanged());
+        this._monitorIds = [
+            this._monitor.connect('model-ready', model => this._onModelReady(model)),
+            this._monitor.connect('load-failed', (id, error) => this._onLoadFailed(id, error)),
+            this._monitor.connect('action-failed', error => {
+                this._notify(_('llama-swap request failed'), error.message);
+            }),
+            this._monitor.connect('changed', () => this._onMonitorChanged()),
+            this._monitor.connect('details-changed', () => {
+                const server = this._client.baseUrl;
+                if (server)
+                    this._detailsCache.set(server, this._monitor.exportDetails());
+            }),
+        ];
+        this._serviceId = this._service.connect('changed', () => this._onServiceChanged());
         // While the server refuses us, look in the keyring again before each
         // retry: the key may have become readable or changed meanwhile.
         this._monitor.refreshCredentials = () => this._refreshCredentials();
@@ -99,16 +101,23 @@ export default class LlamaSwapExtension extends Extension {
         this._keyringWatch?.stop();
         this._keyringWatch = null;
 
+        this._dialog?.disconnectObject(this);
         this._dialog?.destroy();
         this._dialog = null;
+        this._source?.disconnectObject(this);
         this._source?.destroy();
         this._source = null;
 
         this._indicator?.destroy();
         this._indicator = null;
 
+        for (const id of this._monitorIds)
+            this._monitor.disconnect(id);
+        this._monitorIds = null;
         this._monitor.destroy();
         this._monitor = null;
+        this._service.disconnect(this._serviceId);
+        this._serviceId = null;
         this._service.destroy();
         this._service = null;
         this._client.destroy();
@@ -402,7 +411,7 @@ export default class LlamaSwapExtension extends Extension {
                     'llama-swap-symbolic.svg',
                 ])),
             });
-            this._source.connect('destroy', () => (this._source = null));
+            this._source.connectObject('destroy', () => (this._source = null), this);
             Main.messageTray.add(this._source);
         }
 
@@ -441,10 +450,10 @@ export default class LlamaSwapExtension extends Extension {
 
     _showDialog(dialog) {
         this._dialog?.destroy();
-        dialog.connect('destroy', () => {
+        dialog.connectObject('destroy', () => {
             if (this._dialog === dialog)
                 this._dialog = null;
-        });
+        }, this);
         this._dialog = dialog;
         dialog.open();
     }
