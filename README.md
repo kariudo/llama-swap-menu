@@ -1,25 +1,57 @@
-# llama-swap Indicator
+# <img src="docs/icon.svg" alt="" width="38" align="top"> llama-swap Indicator
 
-A GNOME Shell extension that puts [llama-swap](https://github.com/mostlygeek/llama-swap)
-in the top bar: see what is loaded, load and unload models, and control the
-service that runs it.
+[![CI](https://github.com/kariudo/llama-swap-gnome-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/kariudo/llama-swap-gnome-extension/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/kariudo/llama-swap-gnome-extension)](https://github.com/kariudo/llama-swap-gnome-extension/releases/latest)
 
-- **Status at a glance.** A symbolic icon shows whether the server is idle, has
-  a model loaded, is loading one, or cannot be reached. The loaded model's name
+<img src="docs/screenshots/menu.png" alt="The menu, with one model running and the list of models that can be loaded" width="330" align="right">
+
+[llama-swap](https://github.com/mostlygeek/llama-swap) in the GNOME top bar.
+See what is loaded, load and unload models, and control the service that runs
+it, without opening a terminal or a browser tab.
+
+- **Status at a glance.** The icon shows whether the server is idle, has a
+  model loaded, is loading one, or cannot be reached. The loaded model's name
   can sit next to it, shortened to a length you choose.
-- **Load and unload models** from the menu, with a filter field, pinned
-  favourites and a scrolling list for large configurations. A load in progress
+- **Load and unload models** from the menu. The list filters, pins your
+  favourites, and scrolls when your configuration is large. A load in progress
   can be cancelled.
-- **Live updates** through llama-swap's event stream, with automatic fallback
-  to polling.
+- **Capability badges** show what each model is for: tool calling, vision,
+  image generation, speech, transcription, embeddings, reranking, and its
+  context size.
+- **Aliases** give models friendlier names in the menu and the top bar.
 - **Service control.** Start, stop and restart the systemd unit (user or
   system) that runs llama-swap. The unit is detected automatically.
-- **Edit the configuration** in your default editor or a command of your
-  choice, and open the llama-swap web UI.
-- **API key support**, stored in the GNOME keyring rather than in plain-text
-  settings.
+- **Live updates** through llama-swap's event stream, with automatic fallback
+  to polling.
+- **API key support.** The extension asks for the key when the server needs
+  one and keeps it in the GNOME keyring, not in plain-text settings.
+- **Shortcuts** to the llama-swap web UI and to its configuration file, in
+  your default editor or one you choose.
 - **Notifications** when a model is ready, fails to load, or the connection
   changes.
+
+<br clear="right">
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/service.png" alt="The menu with the model list collapsed and the service pill"></td>
+    <td width="50%"><img src="docs/screenshots/api-key.png" alt="The dialog asking for the API key"></td>
+  </tr>
+  <tr>
+    <td>Collapsed menu. The bottom pill shows the systemd unit, stops or starts it, and restarts it from the button on its right.</td>
+    <td>Asked for when the server needs a key. It is checked against the server before it is stored in the keyring.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/settings-connection.png" alt="The Connection page of the settings"></td>
+    <td><img src="docs/screenshots/settings-models.png" alt="The Models list in the settings, with one model's alias and badges popover open"></td>
+  </tr>
+  <tr>
+    <td>Connection settings, with a test that says whether the address and key work.</td>
+    <td>Per-model alias and badges. Each model's line says what was detected and whether it was guessed or set by hand.</td>
+  </tr>
+</table>
 
 ## Requirements
 
