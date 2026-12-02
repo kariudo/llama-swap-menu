@@ -11,10 +11,11 @@ import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import * as ShellUtil from 'resource:///org/gnome/shell/misc/util.js';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {LlamaSwapClient} from './lib/client.js';
+import {ErrorKind, LlamaSwapClient} from './lib/client.js';
 import {Indicator} from './lib/indicator.js';
+import {ApiKeyDialog} from './lib/keyDialog.js';
 import {ConnectionState, Monitor} from './lib/monitor.js';
-import {lookupApiKey} from './lib/secret.js';
+import {lookupApiKey, storeApiKey} from './lib/secret.js';
 import {ServiceController, detectUnits} from './lib/service.js';
 import * as Util from './lib/util.js';
 
@@ -102,6 +103,7 @@ export default class LlamaSwapExtension extends Extension {
             service: this._service,
             actions: {
                 openPreferences: () => this.openPreferences(),
+                enterApiKey: () => this._promptForApiKey(),
                 unloadAll: () => this._unloadAll(),
                 openWebUi: () => this._openWebUi(),
                 editConfig: () => this._editConfig(),
@@ -217,6 +219,17 @@ export default class LlamaSwapExtension extends Extension {
             return;
         this._lastConnection = connection;
 
+        // Always say so when a key is needed: nothing works until it is
+        // entered, and the notification is the way to enter it.
+        if (connection === ConnectionState.UNAUTHORIZED) {
+            this._notify(
+                _('llama-swap needs an API key'),
+                _('The server rejected the request. Enter the key to connect.'),
+                [[_('Enter API Key'), () => this._promptForApiKey()]],
+                {persistent: true});
+            return;
+        }
+
         if (!this._settings.get_boolean('notify-connection') || previous === null)
             return;
         if (connection === ConnectionState.CONNECTED) {
@@ -241,7 +254,7 @@ export default class LlamaSwapExtension extends Extension {
         this._notify(_('%s failed to load').format(id), error.message);
     }
 
-    _notify(title, body = '', actions = []) {
+    _notify(title, body = '', actions = [], {persistent = false} = {}) {
         if (!this._source) {
             this._source = new MessageTray.Source({
                 title: 'llama-swap',
@@ -258,7 +271,7 @@ export default class LlamaSwapExtension extends Extension {
             source: this._source,
             title,
             body,
-            isTransient: true,
+            isTransient: !persistent,
         });
         for (const [label, callback] of actions)
             notification.addAction(label, callback);
@@ -266,8 +279,6 @@ export default class LlamaSwapExtension extends Extension {
     }
 
     _confirm({title, description, confirmLabel, onConfirm}) {
-        this._dialog?.destroy();
-
         const dialog = new ModalDialog.ModalDialog({destroyOnClose: true});
         dialog.contentLayout.add_child(
             new Dialog.MessageDialogContent({title, description}));
@@ -286,12 +297,69 @@ export default class LlamaSwapExtension extends Extension {
                 },
             },
         ]);
+        this._showDialog(dialog);
+    }
+
+    _showDialog(dialog) {
+        this._dialog?.destroy();
         dialog.connect('destroy', () => {
             if (this._dialog === dialog)
                 this._dialog = null;
         });
         this._dialog = dialog;
         dialog.open();
+    }
+
+    _promptForApiKey() {
+        const server = this._settings.get_string('server-url')
+            .replace(/^[a-z]+:\/\//iu, '');
+        this._showDialog(new ApiKeyDialog({
+            server,
+            onSubmit: key => this._saveApiKey(key),
+        }));
+    }
+
+    /**
+     * Check a key against the server, then keep it in the keyring.
+     * Rejects with a message meant for the user.
+     *
+     * @param {string} key - the key as typed
+     */
+    async _saveApiKey(key) {
+        const settings = this._settings;
+        const probe = new LlamaSwapClient();
+        probe.configure({
+            baseUrl: Util.normalizeBaseUrl(settings.get_string('server-url')),
+            apiKey: key,
+            timeout: settings.get_int('request-timeout'),
+            tlsVerify: settings.get_boolean('tls-verify'),
+        });
+        try {
+            await probe.getModels();
+        } catch (e) {
+            if (e.kind === ErrorKind.UNAUTHORIZED)
+                throw new Error(_('The server rejected that key.'), {cause: e});
+            // Translators: %s is a technical error message
+            throw new Error(_('Could not check the key: %s').format(e.message), {cause: e});
+        } finally {
+            probe.destroy();
+        }
+
+        try {
+            await storeApiKey(key);
+        } catch (e) {
+            // Translators: %s is a technical error message
+            throw new Error(
+                _('Could not save the key to the keyring: %s').format(e.message), {cause: e});
+        }
+
+        // disable() may have run while we were waiting.
+        if (this._settings !== settings)
+            return;
+        this._source?.destroy();
+        // Makes _applyConnection() read the key again and reconnect.
+        settings.set_uint('api-key-revision',
+            settings.get_uint('api-key-revision') + 1);
     }
 
     _unloadAll() {

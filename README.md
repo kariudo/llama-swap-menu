@@ -65,9 +65,12 @@ On first start the extension looks for a systemd unit whose name contains
 `--listen` option and the file from its `--config` option, so in the common
 case there is nothing to set up.
 
-If your server requires an API key, open the settings (the gear in the menu,
-or `gnome-extensions prefs llama-swap@kariudo.github.io`) and enter it under
-**Connection**. **Test Connection** tells you whether the address and key work.
+If your server requires an API key, the extension notices and asks for it: a
+notification and the menu both offer **Enter API Key**. The key is checked
+against the server before it is saved, and it is kept in the GNOME keyring.
+You can change or remove it later under **Connection** in the settings
+(`gnome-extensions prefs llama-swap@kariudo.github.io`), where **Test
+Connection** tells you whether the address and key work.
 
 ## Settings
 
@@ -117,6 +120,7 @@ and `python3` on the `PATH`.
 | `extension.js` | Lifecycle, settings wiring, notifications, confirmations |
 | `prefs.js` | Settings window (libadwaita) |
 | `lib/indicator.js` | Top bar button and menu |
+| `lib/keyDialog.js` | Prompt for the API key |
 | `lib/client.js` | HTTP client and event stream (libsoup 3) |
 | `lib/monitor.js` | Connection state machine: events, polling, reconnects |
 | `lib/service.js` | systemd over D-Bus, unit detection |
