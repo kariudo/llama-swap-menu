@@ -1,0 +1,158 @@
+# llama-swap Indicator
+
+A GNOME Shell extension that puts [llama-swap](https://github.com/mostlygeek/llama-swap)
+in the top bar: see what is loaded, load and unload models, and control the
+service that runs it.
+
+- **Status at a glance.** A symbolic icon shows whether the server is idle, has
+  a model loaded, is loading one, or cannot be reached. The loaded model's name
+  can sit next to it, shortened to a length you choose.
+- **Load and unload models** from the menu, with a filter field, pinned
+  favourites and a scrolling list for large configurations. A load in progress
+  can be cancelled.
+- **Live updates** through llama-swap's event stream, with automatic fallback
+  to polling.
+- **Service control.** Start, stop and restart the systemd unit (user or
+  system) that runs llama-swap. The unit is detected automatically.
+- **Edit the configuration** in your default editor or a command of your
+  choice, and open the llama-swap web UI.
+- **API key support**, stored in the GNOME keyring rather than in plain-text
+  settings.
+- **Notifications** when a model is ready, fails to load, or the connection
+  changes.
+
+## Requirements
+
+- GNOME Shell 51
+- A recent llama-swap. Development and testing happen against v278. Servers
+  too old to offer the `/api/events` stream are polled instead.
+
+## Install
+
+### From a release
+
+Download `llama-swap@kariudo.github.io.shell-extension.zip` from the
+[releases page](https://github.com/kariudo/llama-swap-gnome-extension/releases), then:
+
+```sh
+gnome-extensions install --force llama-swap@kariudo.github.io.shell-extension.zip
+```
+
+Log out and back in, then enable it:
+
+```sh
+gnome-extensions enable llama-swap@kariudo.github.io
+```
+
+### From source
+
+```sh
+git clone https://github.com/kariudo/llama-swap-gnome-extension.git
+cd llama-swap-gnome-extension
+make install
+```
+
+Log out and back in (GNOME Shell on Wayland only picks up new extension code
+at login), then enable it as above.
+
+Building needs `make`, `zip`, `glib-compile-schemas` and, for translations,
+`gettext`.
+
+## First run
+
+On first start the extension looks for a systemd unit whose name contains
+`llama-swap`. If it finds one it adopts the unit, the address from its
+`--listen` option and the file from its `--config` option, so in the common
+case there is nothing to set up.
+
+If your server requires an API key, open the settings (the gear in the menu,
+or `gnome-extensions prefs llama-swap@kariudo.github.io`) and enter it under
+**Connection**. **Test Connection** tells you whether the address and key work.
+
+## Settings
+
+| Page | What you can change |
+|---|---|
+| **Connection** | Server address, API key, TLS verification, request timeout, live updates or polling interval |
+| **Appearance** | Position in the top bar, model name next to the icon and its maximum length, model order, filter field, unlisted models, list height, pinned and hidden models |
+| **Behavior** | Which notifications to show, and whether to confirm unloading everything or stopping the service |
+| **Service** | The systemd unit and its scope, with detection; the configuration file and the editor that opens it |
+
+A custom editor command uses `%f` for the file, for example `code %f` or
+`ptyxis -- nvim %f`. Without `%f` the file is appended.
+
+Starting or stopping a **system** unit asks for authentication through the
+usual GNOME dialog. User units need none.
+
+## How it talks to llama-swap
+
+| Purpose | Request |
+|---|---|
+| Version | `GET /api/version` |
+| Models and their state | `GET /api/events` (stream), or `GET /v1/models` + `GET /running` when polling |
+| Load a model | `GET /upstream/{model}/` |
+| Unload a model | `POST /api/models/unload/{model}` |
+| Unload everything | `POST /api/models/unload` (falls back to `GET /unload`) |
+
+The API key, when set, is sent as `Authorization: Bearer …`.
+
+## Development
+
+```sh
+npm install            # ESLint only; the extension has no runtime dependencies
+make check             # lint, unit tests, schema validation
+make test-integration  # client and monitor against a private llama-swap
+make pack              # build/llama-swap@kariudo.github.io.shell-extension.zip
+make nested            # install, then start a throwaway GNOME Shell in a window
+```
+
+`make test-integration` starts its own llama-swap on port 19937 with stand-in
+upstreams, so it never touches a server you are running. It needs `llama-swap`
+and `python3` on the `PATH`.
+
+### Layout
+
+| Path | Contents |
+|---|---|
+| `extension.js` | Lifecycle, settings wiring, notifications, confirmations |
+| `prefs.js` | Settings window (libadwaita) |
+| `lib/indicator.js` | Top bar button and menu |
+| `lib/client.js` | HTTP client and event stream (libsoup 3) |
+| `lib/monitor.js` | Connection state machine: events, polling, reconnects |
+| `lib/service.js` | systemd over D-Bus, unit detection |
+| `lib/secret.js` | API key in the keyring (libsecret) |
+| `lib/util.js` | Pure helpers, covered by `tests/unit.js` |
+| `schemas/` | GSettings schema |
+| `icons/` | Symbolic icons |
+| `po/` | Translations (`make pot` refreshes the template) |
+
+`lib/client.js`, `lib/monitor.js`, `lib/service.js`, `lib/secret.js` and
+`lib/util.js` import neither shell nor GTK modules, so they run under plain
+`gjs` and are shared by the shell process and the settings window.
+
+### Commits
+
+This project uses [Conventional Commits](https://www.conventionalcommits.org/):
+`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`, `chore:`,
+with an optional scope such as `feat(menu):`. CI checks pull request commits.
+
+### Releases
+
+1. Update `version-name` in `metadata.json` and commit
+   (`chore(release): v0.2.0`).
+2. Tag it and push the tag: `git tag v0.2.0 && git push origin v0.2.0`.
+
+The release workflow checks that the tag matches `version-name`, runs the
+checks, builds the zip and attaches it to a GitHub release with generated
+notes. The same zip is what [extensions.gnome.org](https://extensions.gnome.org/upload/)
+accepts; uploading there is a manual step for now.
+
+### Translations
+
+Strings are marked with gettext. Run `make pot`, copy
+`po/llama-swap@kariudo.github.io.pot` to `po/<language>.po`, translate, and
+`make pack` compiles it into the zip.
+
+## License
+
+[GPL-3.0-or-later](LICENSE)
