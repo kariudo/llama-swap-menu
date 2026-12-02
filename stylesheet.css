@@ -3,6 +3,8 @@
 /* Top bar */
 .llama-swap-panel-label {
     padding-left: 4px;
+    /* Balance the space the icon has on the other side of the button. */
+    padding-right: 8px;
 }
 
 /* Menu */
