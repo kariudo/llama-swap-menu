@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#222222" fill-rule="evenodd" d="M4.4.5 5.5 3.2H6L7 .5l1 2.900c2 .2 4 1 4 2.500 0 1.200-1 1.900-2.400 1.900H7.800v7.700H4V8c0-1.500-.4-2.500-.4-4Zm5 4.250a.65.65 0 1 0 0 1.300.65.65 0 0 0 0-1.300Z"/>
+  <circle fill="#222222" cx="12.4" cy="12.6" r="2.4"/>
+</svg>

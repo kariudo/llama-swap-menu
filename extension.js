@@ -1,0 +1,385 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+
+import * as Dialog from 'resource:///org/gnome/shell/ui/dialog.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
+import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
+import * as ShellUtil from 'resource:///org/gnome/shell/misc/util.js';
+import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+
+import {LlamaSwapClient} from './lib/client.js';
+import {Indicator} from './lib/indicator.js';
+import {ConnectionState, Monitor} from './lib/monitor.js';
+import {lookupApiKey} from './lib/secret.js';
+import {ServiceController, detectUnits} from './lib/service.js';
+import * as Util from './lib/util.js';
+
+const CONNECTION_KEYS = [
+    'server-url', 'api-key-revision', 'tls-verify', 'request-timeout',
+    'use-events', 'poll-interval',
+];
+const SERVICE_KEYS = ['manage-service', 'service-scope', 'service-unit'];
+const PLACEMENT_KEYS = ['panel-position', 'panel-index'];
+
+export default class LlamaSwapExtension extends Extension {
+    enable() {
+        this._settings = this.getSettings();
+        this._cancellable = new Gio.Cancellable();
+        this._source = null;
+        this._dialog = null;
+        this._lastConnection = null;
+        this._wasActive = false;
+
+        this._client = new LlamaSwapClient();
+        this._monitor = new Monitor(this._client);
+        this._service = new ServiceController();
+
+        this._monitor.connect('model-ready', model => this._onModelReady(model));
+        this._monitor.connect('load-failed', (id, error) => this._onLoadFailed(id, error));
+        this._monitor.connect('action-failed', error => {
+            this._notify(_('llama-swap request failed'), error.message);
+        });
+        this._monitor.connect('changed', () => this._onMonitorChanged());
+        this._service.connect('changed', () => this._onServiceChanged());
+
+        for (const key of CONNECTION_KEYS) {
+            this._settings.connectObject(
+                `changed::${key}`, () => this._applyConnection(), this);
+        }
+        for (const key of SERVICE_KEYS) {
+            this._settings.connectObject(
+                `changed::${key}`, () => this._applyService(), this);
+        }
+        for (const key of PLACEMENT_KEYS) {
+            this._settings.connectObject(
+                `changed::${key}`, () => this._createIndicator(), this);
+        }
+
+        this._createIndicator();
+        this._firstRun().finally(() => {
+            // disable() may have run while detection was in flight.
+            if (!this._settings)
+                return;
+            this._applyService();
+            this._applyConnection();
+        });
+    }
+
+    disable() {
+        this._cancellable.cancel();
+        this._cancellable = null;
+
+        this._settings.disconnectObject(this);
+
+        this._dialog?.destroy();
+        this._dialog = null;
+        this._source?.destroy();
+        this._source = null;
+
+        this._indicator?.destroy();
+        this._indicator = null;
+
+        this._monitor.destroy();
+        this._monitor = null;
+        this._service.destroy();
+        this._service = null;
+        this._client.destroy();
+        this._client = null;
+
+        this._settings = null;
+    }
+
+    _createIndicator() {
+        this._indicator?.destroy();
+        this._indicator = new Indicator({
+            path: this.path,
+            settings: this._settings,
+            monitor: this._monitor,
+            service: this._service,
+            actions: {
+                openPreferences: () => this.openPreferences(),
+                unloadAll: () => this._unloadAll(),
+                openWebUi: () => this._openWebUi(),
+                editConfig: () => this._editConfig(),
+                startService: () => this._serviceJob('start'),
+                stopService: () => this._stopService(),
+                restartService: () => this._restartService(),
+            },
+        });
+        Main.panel.addToStatusArea(
+            this.uuid, this._indicator,
+            this._settings.get_int('panel-index'),
+            this._settings.get_string('panel-position'));
+    }
+
+    /**
+     * On the very first run, look for a llama-swap unit and adopt what it
+     * tells us, so the extension works without visiting the settings.
+     */
+    async _firstRun() {
+        const settings = this._settings;
+        if (settings.get_boolean('first-run-done'))
+            return;
+
+        let units = [];
+        try {
+            units = await detectUnits();
+        } catch (e) {
+            console.debug(`llama-swap: unit detection failed: ${e.message}`);
+        }
+        if (!this._settings)
+            return;
+
+        settings.set_boolean('first-run-done', true);
+        const [found] = units;
+        if (!found)
+            return;
+
+        // Only fill in what the user has not set themselves.
+        if (!settings.get_user_value('service-unit')) {
+            settings.set_string('service-scope', found.scope);
+            settings.set_string('service-unit', found.unit);
+            settings.set_boolean('manage-service', true);
+        }
+        if (found.serverUrl && !settings.get_user_value('server-url'))
+            settings.set_string('server-url', found.serverUrl);
+        if (found.configPath && !settings.get_user_value('config-path'))
+            settings.set_string('config-path', found.configPath);
+    }
+
+    async _applyConnection() {
+        const settings = this._settings;
+        const cancellable = this._cancellable;
+
+        let apiKey = '';
+        try {
+            apiKey = await lookupApiKey(cancellable);
+        } catch (e) {
+            if (cancellable.is_cancelled())
+                return;
+            console.warn(`llama-swap: reading the API key failed: ${e.message}`);
+        }
+        if (cancellable.is_cancelled())
+            return;
+
+        const baseUrl = Util.normalizeBaseUrl(settings.get_string('server-url'));
+        this._monitor.stop();
+        this._client.configure({
+            baseUrl,
+            apiKey,
+            timeout: settings.get_int('request-timeout'),
+            tlsVerify: settings.get_boolean('tls-verify'),
+        });
+        this._monitor.configure({
+            useEvents: settings.get_boolean('use-events'),
+            pollInterval: settings.get_int('poll-interval'),
+        });
+        if (baseUrl)
+            this._monitor.start();
+    }
+
+    _applyService() {
+        const settings = this._settings;
+        const unit = settings.get_boolean('manage-service')
+            ? settings.get_string('service-unit')
+            : '';
+        this._wasActive = false;
+        this._service.configure(settings.get_string('service-scope'), unit)
+            .catch(e => console.warn(`llama-swap: watching the unit failed: ${e.message}`));
+    }
+
+    _onServiceChanged() {
+        // Reconnect as soon as the service comes up instead of waiting for
+        // the next retry.
+        const active = this._service.activeState === 'active';
+        if (active && !this._wasActive &&
+            this._monitor.connection === ConnectionState.UNREACHABLE)
+            this._monitor.restart();
+        this._wasActive = active;
+    }
+
+    _onMonitorChanged() {
+        const {connection} = this._monitor;
+        const previous = this._lastConnection;
+        if (connection === previous)
+            return;
+
+        const settled = [
+            ConnectionState.CONNECTED,
+            ConnectionState.UNREACHABLE,
+            ConnectionState.UNAUTHORIZED,
+        ];
+        if (!settled.includes(connection))
+            return;
+        this._lastConnection = connection;
+
+        if (!this._settings.get_boolean('notify-connection') || previous === null)
+            return;
+        if (connection === ConnectionState.CONNECTED) {
+            this._notify(_('llama-swap is reachable again'));
+        } else if (previous === ConnectionState.CONNECTED) {
+            this._notify(_('Lost connection to llama-swap'),
+                this._monitor.error ?? '');
+        }
+    }
+
+    _onModelReady(model) {
+        if (!this._settings.get_boolean('notify-model-ready'))
+            return;
+        // Translators: %s is a model name
+        this._notify(_('%s is ready').format(model.id));
+    }
+
+    _onLoadFailed(id, error) {
+        if (!this._settings.get_boolean('notify-load-failed'))
+            return;
+        // Translators: %s is a model name
+        this._notify(_('%s failed to load').format(id), error.message);
+    }
+
+    _notify(title, body = '', actions = []) {
+        if (!this._source) {
+            this._source = new MessageTray.Source({
+                title: 'llama-swap',
+                icon: Gio.icon_new_for_string(GLib.build_filenamev([
+                    this.path, 'icons', 'hicolor', 'scalable', 'status',
+                    'llama-swap-symbolic.svg',
+                ])),
+            });
+            this._source.connect('destroy', () => (this._source = null));
+            Main.messageTray.add(this._source);
+        }
+
+        const notification = new MessageTray.Notification({
+            source: this._source,
+            title,
+            body,
+            isTransient: true,
+        });
+        for (const [label, callback] of actions)
+            notification.addAction(label, callback);
+        this._source.addNotification(notification);
+    }
+
+    _confirm({title, description, confirmLabel, onConfirm}) {
+        this._dialog?.destroy();
+
+        const dialog = new ModalDialog.ModalDialog({destroyOnClose: true});
+        dialog.contentLayout.add_child(
+            new Dialog.MessageDialogContent({title, description}));
+        dialog.setButtons([
+            {
+                label: _('Cancel'),
+                action: () => dialog.close(),
+                key: Clutter.KEY_Escape,
+                default: true,
+            },
+            {
+                label: confirmLabel,
+                action: () => {
+                    dialog.close();
+                    onConfirm();
+                },
+            },
+        ]);
+        dialog.connect('destroy', () => {
+            if (this._dialog === dialog)
+                this._dialog = null;
+        });
+        this._dialog = dialog;
+        dialog.open();
+    }
+
+    _unloadAll() {
+        if (!this._settings.get_boolean('confirm-unload-all')) {
+            this._monitor.unloadAll();
+            return;
+        }
+        this._confirm({
+            title: _('Unload all models?'),
+            description: _('Requests that are still running will be interrupted.'),
+            confirmLabel: _('Unload All'),
+            onConfirm: () => this._monitor.unloadAll(),
+        });
+    }
+
+    _serviceJob(method) {
+        this._service[method]().catch(e => {
+            this._notify(_('Could not control the llama-swap service'), e.message);
+        });
+    }
+
+    _stopService() {
+        if (!this._settings.get_boolean('confirm-stop-service')) {
+            this._serviceJob('stop');
+            return;
+        }
+        this._confirm({
+            // Translators: %s is a systemd unit name
+            title: _('Stop %s?').format(this._service.unit),
+            description: _('All loaded models will be unloaded and the server will stop answering requests.'),
+            confirmLabel: _('Stop'),
+            onConfirm: () => this._serviceJob('stop'),
+        });
+    }
+
+    _restartService() {
+        if (!this._settings.get_boolean('confirm-stop-service')) {
+            this._serviceJob('restart');
+            return;
+        }
+        this._confirm({
+            // Translators: %s is a systemd unit name
+            title: _('Restart %s?').format(this._service.unit),
+            description: _('All loaded models will be unloaded.'),
+            confirmLabel: _('Restart'),
+            onConfirm: () => this._serviceJob('restart'),
+        });
+    }
+
+    _openWebUi() {
+        const baseUrl = Util.normalizeBaseUrl(this._settings.get_string('server-url'));
+        if (!baseUrl)
+            return;
+        try {
+            Gio.AppInfo.launch_default_for_uri(
+                `${baseUrl}/ui/`, global.create_app_launch_context(0, -1));
+        } catch (e) {
+            this._notify(_('Could not open the web UI'), e.message);
+        }
+    }
+
+    _editConfig() {
+        const settingsAction = [_('Open Settings'), () => this.openPreferences()];
+        const path = Util.expandPath(this._settings.get_string('config-path')) ||
+            Util.defaultConfigPath();
+
+        if (!GLib.file_test(path, GLib.FileTest.EXISTS)) {
+            this._notify(
+                _('Configuration file not found'),
+                // Translators: %s is a file path
+                _('%s does not exist. Set the path in Settings.').format(path),
+                [settingsAction]);
+            return;
+        }
+
+        try {
+            if (this._settings.get_string('editor-mode') === 'custom') {
+                ShellUtil.trySpawn(Util.buildEditorArgv(
+                    this._settings.get_string('editor-command'), path));
+            } else {
+                Gio.AppInfo.launch_default_for_uri(
+                    Gio.File.new_for_path(path).get_uri(),
+                    global.create_app_launch_context(0, -1));
+            }
+        } catch (e) {
+            this._notify(
+                _('Could not open the configuration file'), e.message,
+                [settingsAction]);
+        }
+    }
+}

@@ -1,0 +1,100 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+/* Top bar */
+.llama-swap-panel-label {
+    padding-left: 4px;
+}
+
+/* Menu */
+.llama-swap-menu {
+    width: 24em;
+}
+
+.llama-swap-header {
+    spacing: 12px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.llama-swap-header-icon {
+    icon-size: 24px;
+}
+
+.llama-swap-header-title {
+    font-weight: bold;
+}
+
+.llama-swap-status {
+    spacing: 6px;
+}
+
+.llama-swap-subtitle {
+    font-size: 0.9em;
+    opacity: 0.7;
+}
+
+.llama-swap-section-title {
+    font-size: 0.9em;
+    font-weight: bold;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+.llama-swap-section-title StLabel {
+    opacity: 0.7;
+}
+
+.llama-swap-row {
+    spacing: 10px;
+}
+
+.llama-swap-row-state {
+    width: 16px;
+    height: 16px;
+}
+
+.llama-swap-row-title {
+    font-weight: bold;
+}
+
+.llama-swap-row-button {
+    padding: 6px;
+}
+
+.llama-swap-unpinned {
+    opacity: 0.45;
+}
+
+.llama-swap-unpinned:hover,
+.llama-swap-unpinned:focus {
+    opacity: 1;
+}
+
+.llama-swap-message {
+    opacity: 0.7;
+}
+
+.llama-swap-filter-item {
+    padding-top: 2px;
+    padding-bottom: 6px;
+}
+
+/* State dots: the label next to them always says the same in words. */
+.llama-swap-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background-color: #9a9996;
+}
+
+.llama-swap-dot.ok {
+    background-color: #57e389;
+}
+
+.llama-swap-dot.busy {
+    background-color: #f8e45c;
+}
+
+.llama-swap-dot.error {
+    background-color: #ff7b63;
+}
