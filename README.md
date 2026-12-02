@@ -1,13 +1,16 @@
-# <img src="docs/icon.svg" alt="" width="38" align="top"> llama-swap Indicator
+# <img src="docs/icon.svg" alt="" width="38" align="top"> llama-swap Menu
 
-[![CI](https://github.com/kariudo/llama-swap-gnome-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/kariudo/llama-swap-gnome-extension/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/kariudo/llama-swap-gnome-extension)](https://github.com/kariudo/llama-swap-gnome-extension/releases/latest)
+[![CI](https://github.com/kariudo/llama-swap-menu/actions/workflows/ci.yml/badge.svg)](https://github.com/kariudo/llama-swap-menu/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/kariudo/llama-swap-menu)](https://github.com/kariudo/llama-swap-menu/releases/latest)
 
 <img src="docs/screenshots/menu.png" alt="The menu, with one model running and the list of models that can be loaded" width="330" align="right">
 
-[llama-swap](https://github.com/mostlygeek/llama-swap) in the GNOME top bar.
+A GNOME top bar menu for [llama-swap](https://github.com/mostlygeek/llama-swap).
 See what is loaded, load and unload models, and control the service that runs
 it, without opening a terminal or a browser tab.
+
+This is an independent project. It talks to a llama-swap server that you run;
+it is not part of llama-swap and is not affiliated with it.
 
 - **Status at a glance.** The icon shows whether the server is idle, has a
   model loaded, is loading one, or cannot be reached. The loaded model's name
@@ -63,24 +66,24 @@ it, without opening a terminal or a browser tab.
 
 ### From a release
 
-Download `llama-swap@kariudo.dev.shell-extension.zip` from the
-[releases page](https://github.com/kariudo/llama-swap-gnome-extension/releases), then:
+Download `llama-swap-menu@kariudo.dev.shell-extension.zip` from the
+[releases page](https://github.com/kariudo/llama-swap-menu/releases), then:
 
 ```sh
-gnome-extensions install --force llama-swap@kariudo.dev.shell-extension.zip
+gnome-extensions install --force llama-swap-menu@kariudo.dev.shell-extension.zip
 ```
 
 Log out and back in, then enable it:
 
 ```sh
-gnome-extensions enable llama-swap@kariudo.dev
+gnome-extensions enable llama-swap-menu@kariudo.dev
 ```
 
 ### From source
 
 ```sh
-git clone https://github.com/kariudo/llama-swap-gnome-extension.git
-cd llama-swap-gnome-extension
+git clone https://github.com/kariudo/llama-swap-menu.git
+cd llama-swap-menu
 make install
 ```
 
@@ -101,7 +104,7 @@ If your server requires an API key, the extension notices and asks for it: a
 notification and the menu both offer **Enter API Key**. The key is checked
 against the server before it is saved, and it is kept in the GNOME keyring.
 You can change or remove it later under **Connection** in the settings
-(`gnome-extensions prefs llama-swap@kariudo.dev`), where **Test
+(`gnome-extensions prefs llama-swap-menu@kariudo.dev`), where **Test
 Connection** tells you whether the address and key work.
 
 ## Settings
@@ -139,7 +142,7 @@ size. The extension works them out from four sources, most trusted first:
    `--embedding`, `--mmproj`, `whisper`, `kokoro`, `comfyui` and the like.
 
 Everything learned from the server or by asking is remembered in
-`~/.cache/llama-swap@kariudo.dev/model-details.json`, because llama-swap
+`~/.cache/llama-swap-menu@kariudo.dev/model-details.json`, because llama-swap
 forgets it when it restarts. Delete that file to start over.
 
 ## How it talks to llama-swap
@@ -161,7 +164,7 @@ The API key, when set, is sent as `Authorization: Bearer …`.
 npm install            # ESLint only; the extension has no runtime dependencies
 make check             # lint, unit tests, schema validation
 make test-integration  # client and monitor against a private llama-swap
-make pack              # build/llama-swap@kariudo.dev.shell-extension.zip
+make pack              # build/llama-swap-menu@kariudo.dev.shell-extension.zip
 make nested            # try it in a GNOME Shell window, without logging out
 ```
 
@@ -225,7 +228,7 @@ accepts; uploading there is a manual step for now.
 ### Translations
 
 Strings are marked with gettext. Run `make pot`, copy
-`po/llama-swap@kariudo.dev.pot` to `po/<language>.po`, translate, and
+`po/llama-swap-menu@kariudo.dev.pot` to `po/<language>.po`, translate, and
 `make pack` compiles it into the zip.
 
 ## License

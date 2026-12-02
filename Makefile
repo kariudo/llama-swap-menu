@@ -19,7 +19,7 @@ INSTALL_DIR := $(EXTENSIONS_DIR)/$(UUID)
 SOURCES := extension.js prefs.js $(wildcard lib/*.js)
 ASSETS := metadata.json stylesheet.css LICENSE
 ICONS := $(shell find icons -name '*.svg')
-SCHEMA := schemas/org.gnome.shell.extensions.llama-swap.gschema.xml
+SCHEMA := schemas/org.gnome.shell.extensions.llama-swap-menu.gschema.xml
 PO := $(wildcard po/*.po)
 
 .PHONY: all pack install uninstall lint test test-integration check pot clean nested

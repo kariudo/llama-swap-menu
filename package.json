@@ -1,5 +1,5 @@
 {
-  "name": "llama-swap-gnome-extension",
+  "name": "llama-swap-menu",
   "private": true,
   "description": "Development tooling for the llama-swap GNOME Shell extension",
   "license": "GPL-3.0-or-later",

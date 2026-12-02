@@ -31,7 +31,7 @@ PROFILE="${XDG_CACHE_HOME:-$HOME/.cache}/llama-swap-nested"
 HOST_RUNTIME=${NESTED_HOST_RUNTIME:-${XDG_RUNTIME_DIR:-/run/user/$(id -u)}}
 # Kept short: Wayland socket paths are limited to 108 bytes.
 RUNTIME="$HOST_RUNTIME/llama-swap-nested"
-SETTINGS=/org/gnome/shell/extensions/llama-swap
+SETTINGS=/org/gnome/shell/extensions/llama-swap-menu
 
 die() {
     echo "nested.sh: $*" >&2

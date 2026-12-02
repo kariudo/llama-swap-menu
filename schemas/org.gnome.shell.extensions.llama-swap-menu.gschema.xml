@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<schemalist gettext-domain="llama-swap@kariudo.dev">
-  <enum id="org.gnome.shell.extensions.llama-swap.PanelPosition">
+<schemalist gettext-domain="llama-swap-menu@kariudo.dev">
+  <enum id="org.gnome.shell.extensions.llama-swap-menu.PanelPosition">
     <value value="0" nick="left"/>
     <value value="1" nick="center"/>
     <value value="2" nick="right"/>
   </enum>
-  <enum id="org.gnome.shell.extensions.llama-swap.SortOrder">
+  <enum id="org.gnome.shell.extensions.llama-swap-menu.SortOrder">
     <value value="0" nick="server"/>
     <value value="1" nick="name"/>
     <value value="2" nick="running-first"/>
   </enum>
-  <enum id="org.gnome.shell.extensions.llama-swap.ServiceScope">
+  <enum id="org.gnome.shell.extensions.llama-swap-menu.ServiceScope">
     <value value="0" nick="user"/>
     <value value="1" nick="system"/>
   </enum>
-  <enum id="org.gnome.shell.extensions.llama-swap.EditorMode">
+  <enum id="org.gnome.shell.extensions.llama-swap-menu.EditorMode">
     <value value="0" nick="default"/>
     <value value="1" nick="custom"/>
   </enum>
 
-  <schema id="org.gnome.shell.extensions.llama-swap" path="/org/gnome/shell/extensions/llama-swap/">
+  <schema id="org.gnome.shell.extensions.llama-swap-menu" path="/org/gnome/shell/extensions/llama-swap-menu/">
     <!-- Connection -->
     <key name="server-url" type="s">
       <default>'http://127.0.0.1:8080'</default>
@@ -53,7 +53,7 @@
     </key>
 
     <!-- Panel -->
-    <key name="panel-position" enum="org.gnome.shell.extensions.llama-swap.PanelPosition">
+    <key name="panel-position" enum="org.gnome.shell.extensions.llama-swap-menu.PanelPosition">
       <default>'right'</default>
       <summary>Side of the top bar the indicator sits in</summary>
     </key>
@@ -73,7 +73,7 @@
     </key>
 
     <!-- Menu -->
-    <key name="sort-order" enum="org.gnome.shell.extensions.llama-swap.SortOrder">
+    <key name="sort-order" enum="org.gnome.shell.extensions.llama-swap-menu.SortOrder">
       <default>'server'</default>
       <summary>Order of the model list</summary>
     </key>
@@ -136,7 +136,7 @@
       <default>false</default>
       <summary>Show and control the systemd unit that runs llama-swap</summary>
     </key>
-    <key name="service-scope" enum="org.gnome.shell.extensions.llama-swap.ServiceScope">
+    <key name="service-scope" enum="org.gnome.shell.extensions.llama-swap-menu.ServiceScope">
       <default>'user'</default>
       <summary>Whether the unit is a user or a system unit</summary>
     </key>
@@ -155,7 +155,7 @@
       <summary>Path of the llama-swap configuration file</summary>
       <description>Empty means ~/.config/llama-swap/config.yaml.</description>
     </key>
-    <key name="editor-mode" enum="org.gnome.shell.extensions.llama-swap.EditorMode">
+    <key name="editor-mode" enum="org.gnome.shell.extensions.llama-swap-menu.EditorMode">
       <default>'default'</default>
       <summary>How to open the configuration file</summary>
     </key>

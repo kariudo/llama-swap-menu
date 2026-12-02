@@ -1,14 +1,14 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the llama-swap@kariudo.dev package.
+# This file is distributed under the same license as the llama-swap-menu@kariudo.dev package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: llama-swap@kariudo.dev 1.0.0\n"
+"Project-Id-Version: llama-swap-menu@kariudo.dev 1.0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 14:04-0500\n"
+"POT-Creation-Date: 2026-12-02 14:51-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -81,7 +81,7 @@ msgstr ""
 msgid "Requests that are still running will be interrupted."
 msgstr ""
 
-#: extension.js:512 lib/indicator.js:527
+#: extension.js:512 lib/indicator.js:533
 msgid "Unload All"
 msgstr ""
 
@@ -127,17 +127,17 @@ msgstr ""
 msgid "Open Settings"
 msgstr ""
 
-#: extension.js:570
+#: extension.js:579
 msgid "Configuration file not found"
 msgstr ""
 
 #. Translators: %s is a file path
-#: extension.js:572
+#: extension.js:581
 #, javascript-format
 msgid "%s does not exist. Set the path in Settings."
 msgstr ""
 
-#: extension.js:588
+#: extension.js:596
 msgid "Could not open the configuration file"
 msgstr ""
 
@@ -779,7 +779,7 @@ msgstr ""
 msgid "llama-swap"
 msgstr ""
 
-#: lib/indicator.js:467 lib/indicator.js:620
+#: lib/indicator.js:467 lib/indicator.js:626
 msgid "Enter API Key…"
 msgstr ""
 
@@ -791,94 +791,94 @@ msgstr ""
 msgid "Load a Model"
 msgstr ""
 
-#: lib/indicator.js:502
+#: lib/indicator.js:495
 msgid "Filter models"
 msgstr ""
 
-#: lib/indicator.js:545
+#: lib/indicator.js:551
 msgid "Open Web UI"
 msgstr ""
 
-#: lib/indicator.js:547
+#: lib/indicator.js:553
 msgid "Edit Configuration"
 msgstr ""
 
-#: lib/indicator.js:619
+#: lib/indicator.js:625
 msgid "Unlock Keyring…"
 msgstr ""
 
-#: lib/indicator.js:628
+#: lib/indicator.js:634
 #, javascript-format
 msgid "%d loaded"
 msgid_plural "%d loaded"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/indicator.js:652
+#: lib/indicator.js:658
 msgid "The API key is in a locked keyring."
 msgstr ""
 
-#: lib/indicator.js:653
+#: lib/indicator.js:659
 msgid "The server needs a valid API key."
 msgstr ""
 
-#: lib/indicator.js:656
+#: lib/indicator.js:662
 msgid "The llama-swap service is not running."
 msgstr ""
 
-#: lib/indicator.js:657
+#: lib/indicator.js:663
 msgid "The server cannot be reached."
 msgstr ""
 
-#: lib/indicator.js:659
+#: lib/indicator.js:665
 msgid "Connecting to the server…"
 msgstr ""
 
-#: lib/indicator.js:661
+#: lib/indicator.js:667
 msgid "No server address is configured. Set one in Settings."
 msgstr ""
 
-#: lib/indicator.js:671
+#: lib/indicator.js:677
 msgid "Connected"
 msgstr ""
 
-#: lib/indicator.js:678
+#: lib/indicator.js:684
 msgid "Connecting…"
 msgstr ""
 
-#: lib/indicator.js:682
+#: lib/indicator.js:688
 msgid "Keyring locked"
 msgstr ""
 
-#: lib/indicator.js:683
+#: lib/indicator.js:689
 msgid "API key required"
 msgstr ""
 
-#: lib/indicator.js:687
+#: lib/indicator.js:693
 msgid "Service stopped"
 msgstr ""
 
-#: lib/indicator.js:688
+#: lib/indicator.js:694
 msgid "Unreachable"
 msgstr ""
 
-#: lib/indicator.js:691
+#: lib/indicator.js:697
 msgid "Not configured"
 msgstr ""
 
-#: lib/indicator.js:768
+#: lib/indicator.js:774
 msgid "No models loaded"
 msgstr ""
 
-#: lib/indicator.js:804
+#: lib/indicator.js:815
 msgid "No matching models"
 msgstr ""
 
-#: lib/indicator.js:806
+#: lib/indicator.js:817
 msgid "No models configured"
 msgstr ""
 
-#: lib/indicator.js:808
+#: lib/indicator.js:819
 msgid "All models are loaded"
 msgstr ""
 
