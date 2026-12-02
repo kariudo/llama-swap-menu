@@ -94,6 +94,11 @@
       <default>[]</default>
       <summary>Models kept at the top of the list</summary>
     </key>
+    <key name="model-traits" type="a{sas}">
+      <default>{}</default>
+      <summary>Capability badges set by hand</summary>
+      <description>Model id to the badges to show for it, replacing whatever was detected. Models that are not listed are detected automatically.</description>
+    </key>
     <key name="hidden-models" type="as">
       <default>[]</default>
       <summary>Models left out of the list</summary>

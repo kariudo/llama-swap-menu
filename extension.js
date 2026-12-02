@@ -12,6 +12,7 @@ import * as ShellUtil from 'resource:///org/gnome/shell/misc/util.js';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {ErrorKind, LlamaSwapClient} from './lib/client.js';
+import {ConfigHints} from './lib/configHints.js';
 import {DetailsCache} from './lib/detailsCache.js';
 import {Indicator} from './lib/indicator.js';
 import {ApiKeyDialog} from './lib/keyDialog.js';
@@ -42,6 +43,7 @@ export default class LlamaSwapExtension extends Extension {
         this._client = new LlamaSwapClient();
         this._monitor = new Monitor(this._client);
         this._service = new ServiceController();
+        this._hints = new ConfigHints();
         this._detailsCache = new DetailsCache(this.uuid);
         this._cacheLoaded = this._detailsCache.load(this._cancellable);
 
@@ -73,6 +75,10 @@ export default class LlamaSwapExtension extends Extension {
             this._settings.connectObject(
                 `changed::${key}`, () => this._createIndicator(), this);
         }
+
+        this._settings.connectObject(
+            'changed::config-path', () => this._applyConfigPath(), this);
+        this._applyConfigPath();
 
         this._createIndicator();
         this._firstRun().finally(() => {
@@ -109,6 +115,8 @@ export default class LlamaSwapExtension extends Extension {
         this._client = null;
         this._detailsCache = null;
         this._cacheLoaded = null;
+        this._hints.destroy();
+        this._hints = null;
 
         this._settings = null;
     }
@@ -120,6 +128,7 @@ export default class LlamaSwapExtension extends Extension {
             settings: this._settings,
             monitor: this._monitor,
             service: this._service,
+            hints: this._hints,
             actions: {
                 openPreferences: () => this.openPreferences(),
                 enterApiKey: () => this._promptForApiKey(),
@@ -172,6 +181,13 @@ export default class LlamaSwapExtension extends Extension {
             settings.set_string('server-url', found.serverUrl);
         if (found.configPath && !settings.get_user_value('config-path'))
             settings.set_string('config-path', found.configPath);
+    }
+
+    /** The configuration file doubles as a source of hints about models. */
+    _applyConfigPath() {
+        this._hints.setPath(
+            Util.expandPath(this._settings.get_string('config-path')) ||
+            Util.defaultConfigPath());
     }
 
     async _applyConnection() {

@@ -2,12 +2,15 @@
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences, gettext as _, ngettext} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {ErrorKind, LlamaSwapClient} from './lib/client.js';
+import {ConfigHints} from './lib/configHints.js';
+import {DetailsCache} from './lib/detailsCache.js';
 import {lookupApiKey, storeApiKey} from './lib/secret.js';
 import {Scope, ServiceController, detectUnits} from './lib/service.js';
 import * as Util from './lib/util.js';
@@ -69,6 +72,17 @@ function flatButton(iconName, tooltip) {
     });
 }
 
+// Names of the capability badges, in the order of Util.TRAITS.
+const TRAIT_LABELS = {
+    tools: () => _('Tool calling'),
+    vision: () => _('Vision'),
+    image: () => _('Image generation'),
+    speech: () => _('Speech'),
+    transcription: () => _('Transcription'),
+    embeddings: () => _('Embeddings'),
+    reranker: () => _('Reranker'),
+};
+
 function describeError(error) {
     switch (error?.kind) {
     case ErrorKind.UNAUTHORIZED:
@@ -95,11 +109,13 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             settings,
             client: new LlamaSwapClient(),
             service: new ServiceController(),
+            hints: new ConfigHints(),
             apiKey: '',
         };
         window.connect('close-request', () => {
             context.client.destroy();
             context.service.destroy();
+            context.hints.destroy();
             return false;
         });
 
@@ -299,7 +315,7 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
         const menu = new Adw.PreferencesGroup({title: _('Menu')});
         page.add(menu);
         menu.add(comboRow(settings, 'sort-order', [
-            ['server', _('As Reported by the Server')],
+            ['server', _('Server Order')],
             ['name', _('By Name')],
             ['running-first', _('Running First')],
         ], {
@@ -328,13 +344,100 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
         const {settings} = context;
         const group = new Adw.PreferencesGroup({
             title: _('Models'),
-            description: _('Pin models to the top of the menu or hide them from it.'),
+            description: _('Pin models to the top of the menu, hide them from it, or choose the badges that say what they can do.'),
         });
         const refresh = flatButton('view-refresh-symbolic', _('Reload from server'));
         group.set_header_suffix(refresh);
 
         let rows = [];
         let serverModels = [];
+
+        const {hints} = context;
+        const syncHintsPath = () => hints.setPath(
+            Util.expandPath(settings.get_string('config-path')) ||
+            Util.defaultConfigPath());
+        const getManual = () => settings.get_value('model-traits').deepUnpack();
+        const setManual = manual => settings.set_value(
+            'model-traits', new GLib.Variant('a{sas}', manual));
+        const resolve = model => Util.resolveDetails(model, {
+            manual: getManual()[model.id] ?? null,
+            hint: hints.get(model.id),
+        });
+
+        // What the menu will show for a model, in words.
+        const describeBadges = model => {
+            const details = resolve(model);
+            const parts = details.traits.map(trait => TRAIT_LABELS[trait]());
+            const context_ = Util.formatContextLength(details.contextLength);
+            if (context_) {
+                // Translators: %s is a context window size such as "8K"
+                parts.push(_('%s context').format(context_));
+            }
+            if (details.source === 'manual')
+                parts.push(parts.length ? _('set by hand') : _('no badges, set by hand'));
+            else if (details.source === 'guessed')
+                parts.push(_('guessed'));
+            return parts.join(' · ');
+        };
+
+        // A popover to choose a model's badges, or leave them automatic.
+        const badgeButton = (model, onChanged) => {
+            const box = new Gtk.Box({
+                orientation: Gtk.Orientation.VERTICAL,
+                spacing: 6,
+                margin_top: 6, margin_bottom: 6, margin_start: 6, margin_end: 6,
+            });
+            const automatic = new Gtk.CheckButton({
+                label: _('Detect automatically'),
+                active: !(model.id in getManual()),
+            });
+            box.append(automatic);
+            box.append(new Gtk.Separator());
+
+            const checks = new Map();
+            let updating = false;
+            const show = () => {
+                updating = true;
+                const {traits} = resolve(model);
+                for (const [trait, check] of checks) {
+                    check.active = traits.includes(trait);
+                    check.sensitive = !automatic.active;
+                }
+                updating = false;
+            };
+            const store = () => {
+                if (updating)
+                    return;
+                const manual = getManual();
+                if (automatic.active) {
+                    delete manual[model.id];
+                } else {
+                    manual[model.id] = Util.TRAITS.filter(
+                        trait => checks.get(trait).active);
+                }
+                setManual(manual);
+                show();
+                onChanged();
+            };
+
+            for (const trait of Util.TRAITS) {
+                const check = new Gtk.CheckButton({label: TRAIT_LABELS[trait]()});
+                check.connect('toggled', store);
+                checks.set(trait, check);
+                box.append(check);
+            }
+            // Switching to manual starts from what was detected.
+            automatic.connect('toggled', store);
+            show();
+
+            return new Gtk.MenuButton({
+                icon_name: 'document-properties-symbolic',
+                tooltip_text: _('Badges'),
+                valign: Gtk.Align.CENTER,
+                css_classes: ['flat'],
+                popover: new Gtk.Popover({child: box}),
+            });
+        };
 
         const toggle = (key, id, active) => {
             const current = settings.get_strv(key);
@@ -354,7 +457,7 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             const known = new Set(serverModels.map(model => model.id));
             // Keep entries for models the server no longer reports, so they
             // can still be un-pinned or un-hidden.
-            const stale = [...new Set([...pinned, ...hidden])]
+            const stale = [...new Set([...pinned, ...hidden, ...Object.keys(getManual())])]
                 .filter(id => !known.has(id))
                 .map(id => ({id, name: '', stale: true}));
             const models = [...serverModels, ...stale];
@@ -370,14 +473,16 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             }
 
             for (const model of models) {
-                let subtitle = model.name && model.name !== model.id ? model.name : '';
-                if (model.stale)
-                    subtitle = _('Not reported by the server');
                 const row = new Adw.ActionRow({
                     title: model.id,
-                    subtitle,
                     use_markup: false,
                 });
+                const syncSubtitle = () => {
+                    row.subtitle = model.stale
+                        ? _('Not reported by the server')
+                        : describeBadges(model);
+                };
+                syncSubtitle();
 
                 const pin = new Gtk.ToggleButton({
                     icon_name: 'starred-symbolic',
@@ -395,6 +500,7 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
                     active: hidden.includes(model.id),
                 });
                 hide.connect('toggled', () => toggle('hidden-models', model.id, hide.active));
+                row.add_suffix(badgeButton(model, syncSubtitle));
                 row.add_suffix(pin);
                 row.add_suffix(hide);
 
@@ -407,14 +513,35 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             refresh.sensitive = false;
             this._configureClient(context);
             try {
-                serverModels = Util.sortModels(
-                    await context.client.getModels(), {order: 'name'});
+                const listed = await context.client.getModels();
+                // What the extension learned earlier (first loads, probes)
+                // fills in for models the server is silent about right now.
+                const cache = new DetailsCache(this.uuid);
+                await cache.load();
+                const remembered = cache.get(context.client.baseUrl);
+                for (const model of listed) {
+                    const known = remembered[model.id];
+                    if (!model.traits.length && known?.traits?.length)
+                        model.traits = known.traits;
+                    model.contextLength ||= known?.contextLength ?? 0;
+                }
+                serverModels = Util.sortModels(listed, {order: 'name'});
             } catch {
                 serverModels = [];
             }
             refresh.sensitive = true;
             rebuild();
         };
+
+        // Guesses come from the configuration file; redo the rows when it is
+        // (re)read or another one is chosen.
+        const hintsId = hints.connect('changed', rebuild);
+        const pathId = settings.connect('changed::config-path', syncHintsPath);
+        group.connect('destroy', () => {
+            hints.disconnect(hintsId);
+            settings.disconnect(pathId);
+        });
+        syncHintsPath();
 
         refresh.connect('clicked', load);
         rebuild();

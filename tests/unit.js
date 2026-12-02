@@ -132,6 +132,74 @@ check('traits keep a stable order',
     Util.modelTraits({capabilities: {reranker: true, function_calling: true}}), ['tools', 'reranker']);
 check('null entry is tolerated', Util.modelTraits(null), []);
 
+// parseConfigModels
+{
+    const config = [
+        'apiKeys:',
+        '  - secret',
+        'models:',
+        '  # a comment',
+        '  "qwen3.6-35b":',
+        '    proxy: "http://127.0.0.1:5804"',
+        '    cmd: |',
+        '      llama-server --port 5804',
+        '      --ctx-size 65536 --mmproj /m/proj.gguf',
+        "  'lfm3:1.7b':",
+        '    cmd: flm serve --port ${PORT}',
+        '  plain: {cmd: "x --embedding"}',
+        'routing:',
+        '  router: {}',
+    ].join('\n');
+    const blocks = Util.parseConfigModels(config);
+    check('model ids are found', [...blocks.keys()], ['qwen3.6-35b', 'lfm3:1.7b', 'plain']);
+    check('a block holds its command', blocks.get('qwen3.6-35b').includes('--ctx-size 65536'), true);
+    check('blocks do not leak into each other', blocks.get('qwen3.6-35b').includes('flm'), false);
+    check('other sections are ignored', [...blocks.values()].some(b => b.includes('secret')), false);
+    check('inline entries are kept', blocks.get('plain').includes('--embedding'), true);
+    check('empty text is tolerated', Util.parseConfigModels('').size, 0);
+    check('no models section', Util.parseConfigModels('a:\n  b: 1\n').size, 0);
+
+    // guessDetails
+    check('projector means vision, with context',
+        Util.guessDetails('qwen3.6-35b', blocks.get('qwen3.6-35b')),
+        {traits: ['vision'], contextLength: 65536});
+    check('nothing to go on', Util.guessDetails('lfm3:1.7b', blocks.get('lfm3:1.7b')),
+        {traits: [], contextLength: 0});
+    check('embedding flag', Util.guessDetails('plain', blocks.get('plain')).traits, ['embeddings']);
+}
+check('speech from the name', Util.guessDetails('kokoro').traits, ['speech']);
+check('image from the health check',
+    Util.guessDetails('krea2_cpp', 'checkEndpoint: /sdcpp/v1/capabilities').traits, ['image']);
+check('image from the name', Util.guessDetails('comfyui_auto').traits, ['image']);
+check('transcription from the command',
+    Util.guessDetails('stt', 'cmd: whisper-server --port 1').traits, ['transcription']);
+check('reranker beats embeddings',
+    Util.guessDetails('gte', 'cmd: llama-server --embedding --pooling rank').traits, ['reranker']);
+check('embedding models get no other badge',
+    Util.guessDetails('nomic-embed', 'cmd: llama-server --mmproj x').traits, ['embeddings']);
+check('tts as a word only', Util.guessDetails('gutts-7b').traits, []);
+check('tts as a word', Util.guessDetails('my-tts').traits, ['speech']);
+check('short context flag', Util.guessDetails('m', 'cmd: llama-server -c 8192').contextLength, 8192);
+check('context is per slot',
+    Util.guessDetails('m', 'cmd: llama-server --ctx-size 131072 --parallel 2').contextLength, 65536);
+check('ordinary chat model', Util.guessDetails('qwen3.5:4b', 'cmd: llama-server --jinja').traits, []);
+
+// resolveDetails
+check('manual choice is final',
+    Util.resolveDetails({traits: ['tools'], contextLength: 100}, {manual: ['speech'], hint: {traits: ['image']}}),
+    {traits: ['speech'], contextLength: 100, source: 'manual'});
+check('manual can mean no badges',
+    Util.resolveDetails({traits: ['tools']}, {manual: []}).traits, []);
+check('reported beats a guess',
+    Util.resolveDetails({traits: ['tools'], contextLength: 0}, {hint: {traits: ['image'], contextLength: 4096}}),
+    {traits: ['tools'], contextLength: 4096, source: 'reported'});
+check('a guess is the fallback',
+    Util.resolveDetails({traits: [], contextLength: 0}, {hint: {traits: ['image'], contextLength: 0}}),
+    {traits: ['image'], contextLength: 0, source: 'guessed'});
+check('nothing known', Util.resolveDetails({}).source, 'none');
+check('manual order is normalised',
+    Util.resolveDetails({}, {manual: ['reranker', 'tools', 'bogus']}).traits, ['tools', 'reranker']);
+
 // formatContextLength
 check('unknown context', Util.formatContextLength(0), '');
 check('small context', Util.formatContextLength(512), '512');

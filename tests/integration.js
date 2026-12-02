@@ -65,6 +65,14 @@ models:
     cmd: python3 ${upstream} \${PORT}
   no-root-model:
     cmd: python3 ${upstream} \${PORT} 0 404
+  speech-model:
+    cmd: python3 ${upstream} \${PORT} 0 404 tts
+  comfy-model:
+    cmd: python3 ${upstream} \${PORT} 0 200 comfy
+  sd-model:
+    cmd: python3 ${upstream} \${PORT} 0 200 sd
+  strict-model:
+    cmd: python3 ${upstream} \${PORT} 0 200 strict
   broken-model:
     cmd: python3 -c "import sys; sys.exit(3)" \${PORT}
 `);
@@ -99,7 +107,7 @@ async function testClient() {
     check('version is reported', /^v?\d/u.test(version ?? ''), `(${version})`);
 
     const models = await client.getModels();
-    check('all models are listed', models.length === 4, `(${models.length})`);
+    check('all models are listed', models.length === 8, `(${models.length})`);
     check('models start stopped', models.every(m => m.state === 'stopped'));
     check('names are carried over',
         models.find(m => m.id === 'slow-model')?.name === 'Slow Model');
@@ -127,7 +135,7 @@ async function testMonitor(useEvents) {
     await waitFor(`${mode}: connects`,
         () => monitor.connection === ConnectionState.CONNECTED);
     check(`${mode}: version known`, Boolean(monitor.version));
-    check(`${mode}: models known`, monitor.models.length === 4);
+    check(`${mode}: models known`, monitor.models.length === 8);
     if (useEvents)
         await waitFor(`${mode}: stream opens`, () => monitor.liveUpdates);
     else
@@ -167,6 +175,30 @@ async function testMonitor(useEvents) {
     await monitor.unloadModel('no-root-model');
     await waitFor(`${mode}: model without a root page unloads`,
         () => state('no-root-model') === 'stopped');
+
+    // Backends llama-swap cannot read are asked directly, once they are up.
+    const traits = id => monitor.models.find(m => m.id === id)?.traits.join();
+    for (const [id, expected] of [
+        ['speech-model', 'speech'], ['comfy-model', 'image'], ['sd-model', 'image'],
+    ]) {
+        // eslint-disable-next-line no-await-in-loop
+        await monitor.loadModel(id);
+        // eslint-disable-next-line no-await-in-loop
+        await waitFor(`${mode}: ${id} is recognised`, () => traits(id) === expected);
+        // eslint-disable-next-line no-await-in-loop
+        await monitor.unloadModel(id);
+        // eslint-disable-next-line no-await-in-loop
+        await waitFor(`${mode}: ${id} unloads`, () => state(id) === 'stopped');
+        check(`${mode}: ${id} keeps its badge when stopped`, traits(id) === expected, `(${traits(id)})`);
+    }
+    await monitor.loadModel('strict-model');
+    await waitFor(`${mode}: unknown backend is ready`, () => state('strict-model') === 'ready');
+    await sleep(3500);
+    check(`${mode}: unknown backend gets no badge`, traits('strict-model') === '', `(${traits('strict-model')})`);
+    check(`${mode}: probing does not restart or fail anything`,
+        failed.join() === 'broken-model' && state('strict-model') === 'ready', `(${failed})`);
+    await monitor.unloadModel('strict-model');
+    await waitFor(`${mode}: unknown backend unloads`, () => state('strict-model') === 'stopped');
 
     await monitor.loadModel('quick-model');
     await waitFor(`${mode}: quick model ready`, () => state('quick-model') === 'ready');

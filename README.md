@@ -87,6 +87,26 @@ A custom editor command uses `%f` for the file, for example `code %f` or
 Starting or stopping a **system** unit asks for authentication through the
 usual GNOME dialog. User units need none.
 
+## Capability badges
+
+Models in the load list carry small badges for tool calling, vision, image
+generation, speech, transcription, embeddings and reranking, plus the context
+size. The extension works them out from four sources, most trusted first:
+
+1. **Your choice.** On the Appearance page, each model has a badge button to
+   set them by hand.
+2. **What the server reports.** llama-swap learns a model's capabilities the
+   first time it is loaded (or from `capabilities:` in its configuration).
+3. **Asking the model's own server**, once it is running, for backends
+   llama-swap cannot read: stable-diffusion.cpp, ComfyUI and OpenAI-style
+   speech servers.
+4. **A guess** from the model's name and its entry in the configuration file:
+   `--embedding`, `--mmproj`, `whisper`, `kokoro`, `comfyui` and the like.
+
+Everything learned from the server or by asking is remembered in
+`~/.cache/llama-swap@kariudo.dev/model-details.json`, because llama-swap
+forgets it when it restarts. Delete that file to start over.
+
 ## How it talks to llama-swap
 
 | Purpose | Request |
@@ -96,6 +116,7 @@ usual GNOME dialog. User units need none.
 | Load a model | `GET /upstream/{model}/` |
 | Unload a model | `POST /api/models/unload/{model}` |
 | Unload everything | `POST /api/models/unload` (falls back to `GET /unload`) |
+| Identify a running model's backend | `GET /upstream/{model}/sdcpp/v1/capabilities`, `/system_stats`, `/v1/audio/voices` |
 
 The API key, when set, is sent as `Authorization: Bearer …`.
 
@@ -133,6 +154,8 @@ and `python3` on the `PATH`.
 | `prefs.js` | Settings window (libadwaita) |
 | `lib/indicator.js` | Top bar button and menu |
 | `lib/keyDialog.js` | Prompt for the API key |
+| `lib/configHints.js` | Guesses about models from the llama-swap configuration |
+| `lib/detailsCache.js` | Remembered model capabilities |
 | `lib/client.js` | HTTP client and event stream (libsoup 3) |
 | `lib/monitor.js` | Connection state machine: events, polling, reconnects |
 | `lib/service.js` | systemd over D-Bus, unit detection |

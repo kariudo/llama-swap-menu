@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llama-swap@kariudo.dev 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 23:26-0500\n"
+"POT-Creation-Date: 2026-12-02 12:19-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,194 +18,222 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: extension.js:48
+#: extension.js:53
 msgid "llama-swap request failed"
 msgstr ""
 
-#: extension.js:311
+#: extension.js:344
 msgid "llama-swap needs an API key"
 msgstr ""
 
-#: extension.js:312
+#: extension.js:345
 msgid "The server rejected the request. Enter the key to connect."
 msgstr ""
 
-#: extension.js:313
+#: extension.js:346
 msgid "Enter API Key"
 msgstr ""
 
-#: extension.js:321
+#: extension.js:354
 msgid "llama-swap is reachable again"
 msgstr ""
 
-#: extension.js:323
+#: extension.js:356
 msgid "Lost connection to llama-swap"
 msgstr ""
 
 #. Translators: %s is a model name
-#: extension.js:332
+#: extension.js:365
 #, javascript-format
 msgid "%s is ready"
 msgstr ""
 
 #. Translators: %s is a model name
-#: extension.js:339
+#: extension.js:372
 #, javascript-format
 msgid "%s failed to load"
 msgstr ""
 
-#: extension.js:372 prefs.js:604 lib/keyDialog.js:59
+#: extension.js:405 prefs.js:731 lib/keyDialog.js:59
 msgid "Cancel"
 msgstr ""
 
-#: extension.js:426
+#: extension.js:459
 msgid "The server rejected that key."
 msgstr ""
 
 #. Translators: %s is a technical error message
-#: extension.js:428
+#: extension.js:461
 #, javascript-format
 msgid "Could not check the key: %s"
 msgstr ""
 
-#: extension.js:438
+#: extension.js:471
 #, javascript-format
 msgid "Could not save the key to the keyring: %s"
 msgstr ""
 
-#: extension.js:456
+#: extension.js:489
 msgid "Unload all models?"
 msgstr ""
 
-#: extension.js:457
+#: extension.js:490
 msgid "Requests that are still running will be interrupted."
 msgstr ""
 
-#: extension.js:458 lib/indicator.js:525
+#: extension.js:491 lib/indicator.js:527
 msgid "Unload All"
 msgstr ""
 
-#: extension.js:465
+#: extension.js:498
 msgid "Could not control the llama-swap service"
 msgstr ""
 
 #. Translators: %s is a systemd unit name
-#: extension.js:476
+#: extension.js:509
 #, javascript-format
 msgid "Stop %s?"
 msgstr ""
 
-#: extension.js:477
+#: extension.js:510
 msgid ""
 "All loaded models will be unloaded and the server will stop answering "
 "requests."
 msgstr ""
 
-#: extension.js:478
+#: extension.js:511
 msgid "Stop"
 msgstr ""
 
 #. Translators: %s is a systemd unit name
-#: extension.js:490
+#: extension.js:523
 #, javascript-format
 msgid "Restart %s?"
 msgstr ""
 
-#: extension.js:491
+#: extension.js:524
 msgid "All loaded models will be unloaded."
 msgstr ""
 
-#: extension.js:492
+#: extension.js:525
 msgid "Restart"
 msgstr ""
 
-#: extension.js:505
+#: extension.js:538
 msgid "Could not open the web UI"
 msgstr ""
 
-#: extension.js:510
+#: extension.js:543
 msgid "Open Settings"
 msgstr ""
 
-#: extension.js:516
+#: extension.js:549
 msgid "Configuration file not found"
 msgstr ""
 
 #. Translators: %s is a file path
-#: extension.js:518
+#: extension.js:551
 #, javascript-format
 msgid "%s does not exist. Set the path in Settings."
 msgstr ""
 
-#: extension.js:534
+#: extension.js:567
 msgid "Could not open the configuration file"
 msgstr ""
 
-#: prefs.js:75
+#: prefs.js:77 lib/indicator.js:39
+msgid "Tool calling"
+msgstr ""
+
+#: prefs.js:78 lib/indicator.js:40
+msgid "Vision"
+msgstr ""
+
+#: prefs.js:79 lib/indicator.js:41
+msgid "Image generation"
+msgstr ""
+
+#: prefs.js:80 lib/indicator.js:42
+msgid "Speech"
+msgstr ""
+
+#: prefs.js:81 lib/indicator.js:43
+msgid "Transcription"
+msgstr ""
+
+#: prefs.js:82 lib/indicator.js:44
+msgid "Embeddings"
+msgstr ""
+
+#: prefs.js:83 lib/indicator.js:45
+msgid "Reranker"
+msgstr ""
+
+#: prefs.js:89
 msgid "The server rejected the API key"
 msgstr ""
 
-#: prefs.js:77
+#: prefs.js:91
 msgid "The server address is not valid"
 msgstr ""
 
 #. Translators: %s is a technical error message
-#: prefs.js:80
+#: prefs.js:94
 #, javascript-format
 msgid "Cannot reach the server: %s"
 msgstr ""
 
-#: prefs.js:138
+#: prefs.js:154
 msgid "Connection"
 msgstr ""
 
-#: prefs.js:143
+#: prefs.js:159
 msgid "Server"
 msgstr ""
 
-#: prefs.js:144
+#: prefs.js:160
 msgid "Where llama-swap is listening."
 msgstr ""
 
-#: prefs.js:149
+#: prefs.js:165
 msgid "Address"
 msgstr ""
 
-#: prefs.js:159
+#: prefs.js:175
 msgid "Enter an address such as http://127.0.0.1:8080"
 msgstr ""
 
-#: prefs.js:173
+#: prefs.js:189
 msgid "API Key"
 msgstr ""
 
-#: prefs.js:187
+#: prefs.js:203
 msgid "API key saved to the keyring"
 msgstr ""
 
-#: prefs.js:188
+#: prefs.js:204
 msgid "API key removed"
 msgstr ""
 
 #. Translators: %s is a technical error message
-#: prefs.js:191
+#: prefs.js:207
 #, javascript-format
 msgid "Could not save the API key: %s"
 msgstr ""
 
-#: prefs.js:197
+#: prefs.js:213
 msgid "Test Connection"
 msgstr ""
 
-#: prefs.js:198
+#: prefs.js:214
 msgid "Uses the saved address and API key"
 msgstr ""
 
-#: prefs.js:202
+#: prefs.js:218
 msgid "Test"
 msgstr ""
 
-#: prefs.js:219
+#: prefs.js:235
 #, javascript-format
 msgid "%d model"
 msgid_plural "%d models"
@@ -213,413 +241,413 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Translators: first %s is a version, second "3 models"
-#: prefs.js:223
+#: prefs.js:239
 #, javascript-format
 msgid "Connected to llama-swap %s · %s"
 msgstr ""
 
 #. Translators: %s is "3 models"
-#: prefs.js:225
+#: prefs.js:241
 #, javascript-format
 msgid "Connected · %s"
 msgstr ""
 
-#: prefs.js:237
+#: prefs.js:253
 msgid "Network"
 msgstr ""
 
-#: prefs.js:240
+#: prefs.js:256
 msgid "Verify TLS Certificates"
 msgstr ""
 
-#: prefs.js:241
+#: prefs.js:257
 msgid "Turn off only for self-signed certificates you trust"
 msgstr ""
 
-#: prefs.js:244
+#: prefs.js:260
 msgid "Request Timeout"
 msgstr ""
 
-#: prefs.js:245
+#: prefs.js:261
 msgid "Seconds to wait for an answer"
 msgstr ""
 
-#: prefs.js:249
+#: prefs.js:265
 msgid "Updates"
 msgstr ""
 
-#: prefs.js:252
+#: prefs.js:268
 msgid "Live Updates"
 msgstr ""
 
-#: prefs.js:253
+#: prefs.js:269
 msgid "Follow the server’s event stream; polling is the fallback"
 msgstr ""
 
-#: prefs.js:256
+#: prefs.js:272
 msgid "Polling Interval"
 msgstr ""
 
-#: prefs.js:257
+#: prefs.js:273
 msgid "Seconds between checks when live updates are unavailable"
 msgstr ""
 
-#: prefs.js:269
+#: prefs.js:285
 msgid "Appearance"
 msgstr ""
 
-#: prefs.js:273
+#: prefs.js:289
 msgid "Top Bar"
 msgstr ""
 
-#: prefs.js:276
+#: prefs.js:292
 msgid "Left"
 msgstr ""
 
-#: prefs.js:277
+#: prefs.js:293
 msgid "Center"
 msgstr ""
 
-#: prefs.js:278
+#: prefs.js:294
 msgid "Right"
 msgstr ""
 
-#: prefs.js:279
+#: prefs.js:295
 msgid "Position"
 msgstr ""
 
-#: prefs.js:281
+#: prefs.js:297
 msgid "Order"
 msgstr ""
 
-#: prefs.js:282
+#: prefs.js:298
 msgid "0 places the icon first in its section"
 msgstr ""
 
-#: prefs.js:286
+#: prefs.js:302
 msgid "Show Model Name"
 msgstr ""
 
-#: prefs.js:287
+#: prefs.js:303
 msgid "Next to the icon while a model is loaded"
 msgstr ""
 
-#: prefs.js:291
+#: prefs.js:307
 msgid "Maximum Name Length"
 msgstr ""
 
-#: prefs.js:292
+#: prefs.js:308
 msgid "Longer names end in an ellipsis"
 msgstr ""
 
-#: prefs.js:299
+#: prefs.js:315
 msgid "Menu"
 msgstr ""
 
-#: prefs.js:302
-msgid "As Reported by the Server"
-msgstr ""
-
-#: prefs.js:303
-msgid "By Name"
-msgstr ""
-
-#: prefs.js:304
-msgid "Running First"
-msgstr ""
-
-#: prefs.js:306
-msgid "Model Order"
-msgstr ""
-
-#: prefs.js:307
-msgid "Pinned models always come first"
-msgstr ""
-
-#: prefs.js:310
-msgid "Filter Field"
-msgstr ""
-
-#: prefs.js:311
-msgid "Shown when there are more than a few models"
-msgstr ""
-
-#: prefs.js:314
-msgid "Show Unlisted Models"
-msgstr ""
-
-#: prefs.js:315
-msgid "Models marked “unlisted” in the llama-swap configuration"
-msgstr ""
-
 #: prefs.js:318
-msgid "Model List Height"
+msgid "Server Order"
 msgstr ""
 
 #: prefs.js:319
-msgid "Pixels after which the list scrolls"
+msgid "By Name"
+msgstr ""
+
+#: prefs.js:320
+msgid "Running First"
+msgstr ""
+
+#: prefs.js:322
+msgid "Model Order"
+msgstr ""
+
+#: prefs.js:323
+msgid "Pinned models always come first"
+msgstr ""
+
+#: prefs.js:326
+msgid "Filter Field"
+msgstr ""
+
+#: prefs.js:327
+msgid "Shown when there are more than a few models"
 msgstr ""
 
 #: prefs.js:330
-msgid "Models"
+msgid "Show Unlisted Models"
 msgstr ""
 
 #: prefs.js:331
-msgid "Pin models to the top of the menu or hide them from it."
+msgid "Models marked “unlisted” in the llama-swap configuration"
 msgstr ""
 
-#: prefs.js:333
+#: prefs.js:334
+msgid "Model List Height"
+msgstr ""
+
+#: prefs.js:335
+msgid "Pixels after which the list scrolls"
+msgstr ""
+
+#: prefs.js:346
+msgid "Models"
+msgstr ""
+
+#: prefs.js:347
+msgid ""
+"Pin models to the top of the menu, hide them from it, or choose the badges "
+"that say what they can do."
+msgstr ""
+
+#: prefs.js:349
 msgid "Reload from server"
 msgstr ""
 
-#: prefs.js:364
+#. Translators: %s is a context window size such as "8K"
+#: prefs.js:374 lib/indicator.js:283
+#, javascript-format
+msgid "%s context"
+msgstr ""
+
+#: prefs.js:377
+msgid "set by hand"
+msgstr ""
+
+#: prefs.js:377
+msgid "no badges, set by hand"
+msgstr ""
+
+#: prefs.js:379
+msgid "guessed"
+msgstr ""
+
+#: prefs.js:391
+msgid "Detect automatically"
+msgstr ""
+
+#: prefs.js:435
+msgid "Badges"
+msgstr ""
+
+#: prefs.js:467
 msgid "No Models"
 msgstr ""
 
-#: prefs.js:365
+#: prefs.js:468
 msgid "Connect to a server to manage its models here"
 msgstr ""
 
-#: prefs.js:375
+#: prefs.js:482
 msgid "Not reported by the server"
 msgstr ""
 
-#: prefs.js:384
+#: prefs.js:489
 msgid "Pin to the top"
 msgstr ""
 
-#: prefs.js:392
+#: prefs.js:497
 msgid "Hide from the menu"
 msgstr ""
 
-#: prefs.js:430
+#: prefs.js:557
 msgid "Behavior"
 msgstr ""
 
-#: prefs.js:434
+#: prefs.js:561
 msgid "Notifications"
 msgstr ""
 
-#: prefs.js:437
+#: prefs.js:564
 msgid "Model Ready"
 msgstr ""
 
-#: prefs.js:438
+#: prefs.js:565
 msgid "When a model has finished loading"
 msgstr ""
 
-#: prefs.js:441
+#: prefs.js:568
 msgid "Load Failed"
 msgstr ""
 
-#: prefs.js:442
+#: prefs.js:569
 msgid "When a model could not be loaded"
 msgstr ""
 
-#: prefs.js:445
+#: prefs.js:572
 msgid "Connection Changes"
 msgstr ""
 
-#: prefs.js:446
+#: prefs.js:573
 msgid "When the server becomes unreachable or comes back"
 msgstr ""
 
-#: prefs.js:449
+#: prefs.js:576
 msgid "Confirmations"
 msgstr ""
 
-#: prefs.js:452
+#: prefs.js:579
 msgid "Unloading All Models"
 msgstr ""
 
-#: prefs.js:453
+#: prefs.js:580
 msgid "Ask before unloading everything at once"
 msgstr ""
 
-#: prefs.js:456
+#: prefs.js:583
 msgid "Stopping the Service"
 msgstr ""
 
-#: prefs.js:457
+#: prefs.js:584
 msgid "Ask before stopping or restarting the systemd unit"
 msgstr ""
 
-#: prefs.js:468
+#: prefs.js:595
 msgid "Service"
 msgstr ""
 
-#: prefs.js:473
+#: prefs.js:600
 msgid "systemd Unit"
 msgstr ""
 
-#: prefs.js:474
+#: prefs.js:601
 msgid "Start, stop and restart llama-swap from the menu."
 msgstr ""
 
-#: prefs.js:479
+#: prefs.js:606
 msgid "Manage Service"
 msgstr ""
 
-#: prefs.js:480
+#: prefs.js:607
 msgid "Show the unit and its controls in the menu"
 msgstr ""
 
-#: prefs.js:489
+#: prefs.js:616
 msgid "User"
 msgstr ""
 
-#: prefs.js:490
+#: prefs.js:617
 msgid "System"
 msgstr ""
 
-#: prefs.js:492
+#: prefs.js:619
 msgid "Scope"
 msgstr ""
 
-#: prefs.js:493
+#: prefs.js:620
 msgid "System units ask for authentication"
 msgstr ""
 
-#: prefs.js:497
+#: prefs.js:624
 msgid "Unit Name"
 msgstr ""
 
-#: prefs.js:511
+#: prefs.js:638
 msgid "Status"
 msgstr ""
 
-#: prefs.js:513
+#: prefs.js:640
 msgid "Detect"
 msgstr ""
 
-#: prefs.js:514
+#: prefs.js:641
 msgid "Look for a llama-swap unit"
 msgstr ""
 
-#: prefs.js:522
+#: prefs.js:649
 msgid "No unit set"
 msgstr ""
 
-#: prefs.js:526
+#: prefs.js:653
 msgid "Unit not found in this scope"
 msgstr ""
 
-#: prefs.js:528
+#: prefs.js:655
 msgid "Checking…"
 msgstr ""
 
 #. Translators: systemd states, e.g. "active (running)"
-#: prefs.js:530
+#: prefs.js:657
 #, javascript-format
 msgid "%s (%s)"
 msgstr ""
 
-#: prefs.js:557
+#: prefs.js:684
 msgid "No llama-swap unit found"
 msgstr ""
 
 #. Translators: %s is a systemd unit name
-#: prefs.js:585
+#: prefs.js:712
 #, javascript-format
 msgid "Using %s"
 msgstr ""
 
-#: prefs.js:587
+#: prefs.js:714
 #, javascript-format
 msgid "Using %s. Also use its address and config file?"
 msgstr ""
 
-#: prefs.js:588
+#: prefs.js:715
 msgid "Apply"
 msgstr ""
 
-#: prefs.js:597
+#: prefs.js:724
 msgid "Several Units Found"
 msgstr ""
 
-#: prefs.js:598
+#: prefs.js:725
 msgid "Choose the unit that runs llama-swap."
 msgstr ""
 
-#: prefs.js:601
+#: prefs.js:728
 msgid "system"
 msgstr ""
 
-#: prefs.js:601
+#: prefs.js:728
 msgid "user"
 msgstr ""
 
-#: prefs.js:617
+#: prefs.js:744
 msgid "Configuration File"
 msgstr ""
 
-#: prefs.js:618
+#: prefs.js:745
 msgid "Opened by “Edit Configuration” in the menu."
 msgstr ""
 
-#: prefs.js:622
+#: prefs.js:749
 msgid "File"
 msgstr ""
 
-#: prefs.js:625
+#: prefs.js:752
 msgid "Use the default location"
 msgstr ""
 
-#: prefs.js:632
+#: prefs.js:759
 msgid "Choose a file"
 msgstr ""
 
-#: prefs.js:634
+#: prefs.js:761
 msgid "llama-swap Configuration"
 msgstr ""
 
-#: prefs.js:658
+#: prefs.js:785
 msgid "Default Application"
 msgstr ""
 
-#: prefs.js:659
+#: prefs.js:786
 msgid "Custom Command"
 msgstr ""
 
-#: prefs.js:660
+#: prefs.js:787
 msgid "Open With"
 msgstr ""
 
-#: prefs.js:664
+#: prefs.js:791
 #, javascript-format
 msgid "Command (%f is the file)"
 msgstr ""
 
-#: prefs.js:674
+#: prefs.js:801
 msgid "That command cannot be parsed"
-msgstr ""
-
-#: lib/indicator.js:39
-msgid "Tool calling"
-msgstr ""
-
-#: lib/indicator.js:40
-msgid "Vision"
-msgstr ""
-
-#: lib/indicator.js:41
-msgid "Image generation"
-msgstr ""
-
-#: lib/indicator.js:42
-msgid "Speech"
-msgstr ""
-
-#: lib/indicator.js:43
-msgid "Transcription"
-msgstr ""
-
-#: lib/indicator.js:44
-msgid "Embeddings"
-msgstr ""
-
-#: lib/indicator.js:45
-msgid "Reranker"
 msgstr ""
 
 #: lib/indicator.js:52
@@ -723,12 +751,6 @@ msgstr ""
 msgid "Pin %s"
 msgstr ""
 
-#. Translators: %s is a context window size such as "8K"
-#: lib/indicator.js:283
-#, javascript-format
-msgid "%s context"
-msgstr ""
-
 #: lib/indicator.js:336
 msgid "Restart service"
 msgstr ""
@@ -749,106 +771,106 @@ msgstr ""
 msgid "llama-swap"
 msgstr ""
 
-#: lib/indicator.js:465 lib/indicator.js:618
+#: lib/indicator.js:467 lib/indicator.js:620
 msgid "Enter API Key…"
 msgstr ""
 
-#: lib/indicator.js:472
+#: lib/indicator.js:474
 msgid "Running"
 msgstr ""
 
-#: lib/indicator.js:481
+#: lib/indicator.js:483
 msgid "Load a Model"
 msgstr ""
 
-#: lib/indicator.js:500
+#: lib/indicator.js:502
 msgid "Filter models"
 msgstr ""
 
-#: lib/indicator.js:543
+#: lib/indicator.js:545
 msgid "Open Web UI"
 msgstr ""
 
-#: lib/indicator.js:545
+#: lib/indicator.js:547
 msgid "Edit Configuration"
 msgstr ""
 
-#: lib/indicator.js:617
+#: lib/indicator.js:619
 msgid "Unlock Keyring…"
 msgstr ""
 
-#: lib/indicator.js:626
+#: lib/indicator.js:628
 #, javascript-format
 msgid "%d loaded"
 msgid_plural "%d loaded"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/indicator.js:650
+#: lib/indicator.js:652
 msgid "The API key is in a locked keyring."
 msgstr ""
 
-#: lib/indicator.js:651
+#: lib/indicator.js:653
 msgid "The server needs a valid API key."
 msgstr ""
 
-#: lib/indicator.js:654
+#: lib/indicator.js:656
 msgid "The llama-swap service is not running."
 msgstr ""
 
-#: lib/indicator.js:655
+#: lib/indicator.js:657
 msgid "The server cannot be reached."
 msgstr ""
 
-#: lib/indicator.js:657
+#: lib/indicator.js:659
 msgid "Connecting to the server…"
 msgstr ""
 
-#: lib/indicator.js:659
+#: lib/indicator.js:661
 msgid "No server address is configured. Set one in Settings."
 msgstr ""
 
-#: lib/indicator.js:669
+#: lib/indicator.js:671
 msgid "Connected"
 msgstr ""
 
-#: lib/indicator.js:676
+#: lib/indicator.js:678
 msgid "Connecting…"
 msgstr ""
 
-#: lib/indicator.js:680
+#: lib/indicator.js:682
 msgid "Keyring locked"
 msgstr ""
 
-#: lib/indicator.js:681
+#: lib/indicator.js:683
 msgid "API key required"
 msgstr ""
 
-#: lib/indicator.js:685
+#: lib/indicator.js:687
 msgid "Service stopped"
 msgstr ""
 
-#: lib/indicator.js:686
+#: lib/indicator.js:688
 msgid "Unreachable"
 msgstr ""
 
-#: lib/indicator.js:689
+#: lib/indicator.js:691
 msgid "Not configured"
 msgstr ""
 
-#: lib/indicator.js:752
+#: lib/indicator.js:754
 msgid "No models loaded"
 msgstr ""
 
-#: lib/indicator.js:788
+#: lib/indicator.js:790
 msgid "No matching models"
 msgstr ""
 
-#: lib/indicator.js:790
+#: lib/indicator.js:792
 msgid "No models configured"
 msgstr ""
 
-#: lib/indicator.js:792
+#: lib/indicator.js:794
 msgid "All models are loaded"
 msgstr ""
 
