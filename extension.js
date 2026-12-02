@@ -374,18 +374,23 @@ export default class LlamaSwapExtension extends Extension {
         }
     }
 
+    _displayName(id) {
+        return Util.displayName(
+            id, this._settings.get_value('model-aliases').deepUnpack());
+    }
+
     _onModelReady(model) {
         if (!this._settings.get_boolean('notify-model-ready'))
             return;
         // Translators: %s is a model name
-        this._notify(_('%s is ready').format(model.id));
+        this._notify(_('%s is ready').format(this._displayName(model.id)));
     }
 
     _onLoadFailed(id, error) {
         if (!this._settings.get_boolean('notify-load-failed'))
             return;
         // Translators: %s is a model name
-        this._notify(_('%s failed to load').format(id), error.message);
+        this._notify(_('%s failed to load').format(this._displayName(id)), error.message);
     }
 
     _notify(title, body = '', actions = [], {persistent = false} = {}) {

@@ -77,9 +77,12 @@ Connection** tells you whether the address and key work.
 | Page | What you can change |
 |---|---|
 | **Connection** | Server address, API key, TLS verification, request timeout, live updates or polling interval |
-| **Appearance** | Position in the top bar, model name next to the icon and its maximum length, model order, filter field, unlisted models, list height, pinned and hidden models |
+| **Appearance** | Position in the top bar, model name next to the icon and its maximum length, model order, filter field, unlisted models, list height, and per model: an alias, capability badges, pinned and hidden |
 | **Behavior** | Which notifications to show, and whether to confirm unloading everything or stopping the service |
 | **Service** | The systemd unit and its scope, with detection; the configuration file and the editor that opens it |
+
+An alias only changes the name shown in the top bar, the menu and
+notifications. Requests still use the model's id, and the filter matches both.
 
 A custom editor command uses `%f` for the file, for example `code %f` or
 `ptyxis -- nvim %f`. Without `%f` the file is appended.

@@ -344,7 +344,7 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
         const {settings} = context;
         const group = new Adw.PreferencesGroup({
             title: _('Models'),
-            description: _('Pin models to the top of the menu, hide them from it, or choose the badges that say what they can do.'),
+            description: _('Give models a friendlier name, choose the badges that say what they can do, pin them to the top of the menu or hide them from it.'),
         });
         const refresh = flatButton('view-refresh-symbolic', _('Reload from server'));
         group.set_header_suffix(refresh);
@@ -359,6 +359,15 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
         const getManual = () => settings.get_value('model-traits').deepUnpack();
         const setManual = manual => settings.set_value(
             'model-traits', new GLib.Variant('a{sas}', manual));
+        const getAliases = () => settings.get_value('model-aliases').deepUnpack();
+        const setAlias = (id, alias) => {
+            const aliases = getAliases();
+            if (alias)
+                aliases[id] = alias;
+            else
+                delete aliases[id];
+            settings.set_value('model-aliases', new GLib.Variant('a{ss}', aliases));
+        };
         const resolve = model => Util.resolveDetails(model, {
             manual: getManual()[model.id] ?? null,
             hint: hints.get(model.id),
@@ -387,8 +396,21 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
                 spacing: 6,
                 margin_top: 6, margin_bottom: 6, margin_start: 6, margin_end: 6,
             });
+            const alias = new Gtk.Entry({
+                placeholder_text: _('Alias'),
+                tooltip_text: _('Shown in place of the model’s id. Leave empty to show the id.'),
+                text: getAliases()[model.id] ?? '',
+                width_chars: 24,
+            });
+            alias.connect('changed', () => {
+                setAlias(model.id, alias.text.trim());
+                onChanged();
+            });
+            box.append(alias);
+            box.append(new Gtk.Separator());
+
             const automatic = new Gtk.CheckButton({
-                label: _('Detect automatically'),
+                label: _('Detect badges automatically'),
                 active: !(model.id in getManual()),
             });
             box.append(automatic);
@@ -432,7 +454,7 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
 
             return new Gtk.MenuButton({
                 icon_name: 'document-properties-symbolic',
-                tooltip_text: _('Badges'),
+                tooltip_text: _('Alias and badges'),
                 valign: Gtk.Align.CENTER,
                 css_classes: ['flat'],
                 popover: new Gtk.Popover({child: box}),
@@ -457,7 +479,10 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             const known = new Set(serverModels.map(model => model.id));
             // Keep entries for models the server no longer reports, so they
             // can still be un-pinned or un-hidden.
-            const stale = [...new Set([...pinned, ...hidden, ...Object.keys(getManual())])]
+            const stale = [...new Set([
+                ...pinned, ...hidden,
+                ...Object.keys(getManual()), ...Object.keys(getAliases()),
+            ])]
                 .filter(id => !known.has(id))
                 .map(id => ({id, name: '', stale: true}));
             const models = [...serverModels, ...stale];
@@ -473,14 +498,17 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             }
 
             for (const model of models) {
-                const row = new Adw.ActionRow({
-                    title: model.id,
-                    use_markup: false,
-                });
+                const row = new Adw.ActionRow({use_markup: false});
                 const syncSubtitle = () => {
-                    row.subtitle = model.stale
+                    // With an alias the id moves to the subtitle, so it is
+                    // always clear which model a row is about.
+                    const label = Util.displayName(model.id, getAliases());
+                    const details = model.stale
                         ? _('Not reported by the server')
                         : describeBadges(model);
+                    row.title = label;
+                    row.subtitle = [label === model.id ? '' : model.id, details]
+                        .filter(Boolean).join(' · ');
                 };
                 syncSubtitle();
 

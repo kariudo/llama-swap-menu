@@ -132,6 +132,17 @@ check('traits keep a stable order',
     Util.modelTraits({capabilities: {reranker: true, function_calling: true}}), ['tools', 'reranker']);
 check('null entry is tolerated', Util.modelTraits(null), []);
 
+// displayName
+check('no alias shows the id', Util.displayName('qwen3.6-35b', {}), 'qwen3.6-35b');
+check('alias replaces the id', Util.displayName('qwen3.6-35b', {'qwen3.6-35b': 'Qwen'}), 'Qwen');
+check('blank alias is ignored', Util.displayName('m', {m: '   '}), 'm');
+check('missing alias table', Util.displayName('m', undefined), 'm');
+check('filter matches the alias', Util.matchesFilter({id: 'qwen3.6-35b', label: 'Daily Driver'}, 'driver'), true);
+check('filter still matches the id', Util.matchesFilter({id: 'qwen3.6-35b', label: 'Daily Driver'}, 'qwen'), true);
+check('name order follows the alias',
+    Util.sortModels([{id: 'a', label: 'Zed', state: 'stopped'}, {id: 'z', label: 'Alpha', state: 'stopped'}], {order: 'name'}).map(m => m.id),
+    ['z', 'a']);
+
 // parseConfigModels
 {
     const config = [

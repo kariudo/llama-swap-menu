@@ -94,6 +94,11 @@
       <default>[]</default>
       <summary>Models kept at the top of the list</summary>
     </key>
+    <key name="model-aliases" type="a{ss}">
+      <default>{}</default>
+      <summary>Display names for models</summary>
+      <description>Model id to the name shown for it in the top bar, the menu and notifications. This only changes what is displayed; requests still use the model id.</description>
+    </key>
     <key name="model-traits" type="a{sas}">
       <default>{}</default>
       <summary>Capability badges set by hand</summary>
