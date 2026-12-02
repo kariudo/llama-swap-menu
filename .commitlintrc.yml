@@ -1,0 +1,6 @@
+extends:
+  - '@commitlint/config-conventional'
+rules:
+  # Wrapped prose is welcome, but long URLs and logs should not fail CI.
+  body-max-line-length: [0]
+  footer-max-line-length: [0]

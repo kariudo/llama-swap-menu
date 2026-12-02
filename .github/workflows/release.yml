@@ -1,0 +1,51 @@
+name: Release
+
+# Pushing a tag such as v0.2.0 builds the extension and publishes it as a
+# GitHub release. The tag must match "version-name" in metadata.json.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches metadata.json
+        run: |
+          version=$(jq -r '."version-name"' metadata.json)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version-name $version in metadata.json"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gjs libglib2.0-bin gettext make zip
+
+      - run: npm ci
+
+      - name: Lint, unit tests and schema validation
+        run: make check
+
+      - name: Build the extension zip
+        run: make pack
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" build/*.shell-extension.zip \
+            --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
