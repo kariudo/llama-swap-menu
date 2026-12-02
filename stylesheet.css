@@ -103,13 +103,23 @@
 
 /* Action pills: the shell's quick toggles, sized to share our menu's width
    instead of the fixed width they have in Quick Settings. */
-.llama-swap-pills-item {
-    padding-top: 6px;
-    padding-bottom: 6px;
+.llama-swap-pills {
+    spacing: 12px;
+    padding: 6px 12px;
+}
+
+.llama-swap-pills-row {
+    spacing: 12px;
 }
 
 .llama-swap-pills .quick-toggle,
 .llama-swap-pills .quick-toggle-has-menu {
     min-width: 0;
     max-width: auto;
+}
+
+/* Round shortcut buttons, as tall as the pill beside them. */
+.llama-swap-round-button {
+    padding: 1.09em;
+    border-radius: 999px;
 }
