@@ -12,6 +12,7 @@ import * as ShellUtil from 'resource:///org/gnome/shell/misc/util.js';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {ErrorKind, LlamaSwapClient} from './lib/client.js';
+import {DetailsCache} from './lib/detailsCache.js';
 import {Indicator} from './lib/indicator.js';
 import {ApiKeyDialog} from './lib/keyDialog.js';
 import {ConnectionState, Monitor} from './lib/monitor.js';
@@ -41,6 +42,8 @@ export default class LlamaSwapExtension extends Extension {
         this._client = new LlamaSwapClient();
         this._monitor = new Monitor(this._client);
         this._service = new ServiceController();
+        this._detailsCache = new DetailsCache(this.uuid);
+        this._cacheLoaded = this._detailsCache.load(this._cancellable);
 
         this._monitor.connect('model-ready', model => this._onModelReady(model));
         this._monitor.connect('load-failed', (id, error) => this._onLoadFailed(id, error));
@@ -48,6 +51,11 @@ export default class LlamaSwapExtension extends Extension {
             this._notify(_('llama-swap request failed'), error.message);
         });
         this._monitor.connect('changed', () => this._onMonitorChanged());
+        this._monitor.connect('details-changed', () => {
+            const server = this._client.baseUrl;
+            if (server)
+                this._detailsCache.set(server, this._monitor.exportDetails());
+        });
         this._service.connect('changed', () => this._onServiceChanged());
         // While the server refuses us, look in the keyring again before each
         // retry: the key may have become readable or changed meanwhile.
@@ -99,6 +107,8 @@ export default class LlamaSwapExtension extends Extension {
         this._service = null;
         this._client.destroy();
         this._client = null;
+        this._detailsCache = null;
+        this._cacheLoaded = null;
 
         this._settings = null;
     }
@@ -174,8 +184,15 @@ export default class LlamaSwapExtension extends Extension {
         this._apiKey = apiKey;
         this._setKeyringLocked(locked);
 
+        // Badges from an earlier session show at once; the server's own
+        // answers replace them as they arrive.
+        await this._cacheLoaded;
+        if (cancellable.is_cancelled())
+            return;
+
         const baseUrl = Util.normalizeBaseUrl(settings.get_string('server-url'));
         this._monitor.stop();
+        this._monitor.seedDetails(baseUrl ? this._detailsCache.get(baseUrl) : {});
         this._client.configure({
             baseUrl,
             apiKey,

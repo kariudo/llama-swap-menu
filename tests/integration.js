@@ -63,6 +63,8 @@ models:
     name: "Slow Model"
   quick-model:
     cmd: python3 ${upstream} \${PORT}
+  no-root-model:
+    cmd: python3 ${upstream} \${PORT} 0 404
   broken-model:
     cmd: python3 -c "import sys; sys.exit(3)" \${PORT}
 `);
@@ -97,7 +99,7 @@ async function testClient() {
     check('version is reported', /^v?\d/u.test(version ?? ''), `(${version})`);
 
     const models = await client.getModels();
-    check('all models are listed', models.length === 3, `(${models.length})`);
+    check('all models are listed', models.length === 4, `(${models.length})`);
     check('models start stopped', models.every(m => m.state === 'stopped'));
     check('names are carried over',
         models.find(m => m.id === 'slow-model')?.name === 'Slow Model');
@@ -125,7 +127,7 @@ async function testMonitor(useEvents) {
     await waitFor(`${mode}: connects`,
         () => monitor.connection === ConnectionState.CONNECTED);
     check(`${mode}: version known`, Boolean(monitor.version));
-    check(`${mode}: models known`, monitor.models.length === 3);
+    check(`${mode}: models known`, monitor.models.length === 4);
     if (useEvents)
         await waitFor(`${mode}: stream opens`, () => monitor.liveUpdates);
     else
@@ -155,6 +157,16 @@ async function testMonitor(useEvents) {
     await cancelled;
     await waitFor(`${mode}: cancelled load ends stopped`, () => state('slow-model') === 'stopped');
     check(`${mode}: cancelling is not a failure`, failed.join() === 'broken-model', `(${failed})`);
+
+    // A healthy server that has nothing to show at "/".
+    await monitor.loadModel('no-root-model');
+    await waitFor(`${mode}: model without a root page is ready`,
+        () => state('no-root-model') === 'ready');
+    check(`${mode}: an upstream 404 is not a failed load`,
+        failed.join() === 'broken-model', `(${failed})`);
+    await monitor.unloadModel('no-root-model');
+    await waitFor(`${mode}: model without a root page unloads`,
+        () => state('no-root-model') === 'stopped');
 
     await monitor.loadModel('quick-model');
     await waitFor(`${mode}: quick model ready`, () => state('quick-model') === 'ready');
