@@ -6,7 +6,7 @@ import GLib from 'gi://GLib';
 import System from 'system';
 
 import * as Util from '../lib/util.js';
-import {parseInflightEvent} from '../lib/client.js';
+import {parseActivity, parseInflightEvent, parseSlots} from '../lib/client.js';
 
 let failures = 0;
 let count = 0;
@@ -271,6 +271,65 @@ check('missing context', Util.formatContextLength(undefined), '');
     check('removal', parseInflightEvent({operation: 'remove', id: 7}), {operation: 'remove', id: '7'});
     check('removal without id is ignored', parseInflightEvent({operation: 'remove'}), null);
     check('unknown operations are ignored', parseInflightEvent({operation: 'other'}), null);
+}
+
+// parseActivity
+check('activity rates', parseActivity({
+    id: 46, model: 'm1', tokens: {tokens_per_second: 12.6, prompt_per_second: 98.7},
+}), {id: '46', model: 'm1', genRate: 12.6, promptRate: 98.7});
+check('cut-short request has no rates', parseActivity({
+    id: 20, model: 'm1', tokens: {tokens_per_second: 0, prompt_per_second: -1},
+}), {id: '20', model: 'm1', genRate: 0, promptRate: 0});
+check('activity without id', parseActivity({model: 'm1'}), null);
+
+// parseSlots
+check('llama-server slots', parseSlots([{
+    id: 0, is_processing: true, n_prompt_tokens: 84778, n_prompt_tokens_cache: 78128,
+    n_prompt_tokens_processed: 703, next_token: [{n_decoded: 5948}],
+}]), [{processing: true, decoded: 5948, promptTokens: 84778, promptCached: 78128, promptProcessed: 703}]);
+check('older next_token object', parseSlots([{is_processing: false, next_token: {n_decoded: 3}}])[0].decoded, 3);
+check('other servers are not slots', parseSlots({status: 'ok'}), null);
+check('empty slots are not slots', parseSlots([]), null);
+check('objects without is_processing are not slots', parseSlots([{id: 0}]), null);
+
+// summarizeSlots
+const slotOf = (processing, decoded, promptTokens = 0, promptCached = 0, promptProcessed = 0) =>
+    ({processing, decoded, promptTokens, promptCached, promptProcessed});
+check('idle slots', Util.summarizeSlots([slotOf(false, 0)]), null);
+check('generating slots add up', Util.summarizeSlots([slotOf(true, 10), slotOf(true, 5), slotOf(false, 99)]),
+    {phase: 'generating', decoded: 15});
+check('reading prompt', Util.summarizeSlots([slotOf(true, 0, 1000, 200, 400)]),
+    {phase: 'prompt', promptTokens: 1000, promptDone: 600});
+check('generation wins over a prompt being read',
+    Util.summarizeSlots([slotOf(true, 0, 1000, 0, 0), slotOf(true, 7)]).phase, 'generating');
+check('prompt progress never passes the prompt',
+    Util.summarizeSlots([slotOf(true, 0, 100, 90, 50)]).promptDone, 100);
+
+// LiveTracker
+{
+    const gen = decoded => ({phase: 'generating', decoded});
+    const tracker = new Util.LiveTracker();
+    check('rate is unknown at first', tracker.update(gen(100), 0), {phase: 'generating', rate: null});
+    check('rate after a second', tracker.update(gen(112), 1000).rate, 12);
+    check('rate over the window', tracker.update(gen(136), 3000).rate, 12);
+    check('old samples fall out', tracker.update(gen(236), 8000).rate, 20);
+    check('a new answer starts over', tracker.update(gen(5), 9000).rate, null);
+    check('idle resets', tracker.update(null, 10000), null);
+
+    const prompt = promptDone => ({phase: 'prompt', promptTokens: 1000, promptDone});
+    const reading = new Util.LiveTracker();
+    check('estimate from known prompt rate', reading.update(prompt(200), 0, 100),
+        {phase: 'prompt', progress: 0.2, finishAt: 8000});
+    check('no estimate without any rate',
+        new Util.LiveTracker().update(prompt(200), 0).finishAt, null);
+    check('unchanged count keeps the estimate', reading.update(prompt(200), 1000, 100).finishAt, 9000);
+    // Moved 400 tokens in 2 s: 200 tokens/s, 400 left from t=2 s.
+    check('own pace replaces known rate', reading.update(prompt(600), 2000, 100),
+        {phase: 'prompt', progress: 0.6, finishAt: 4000});
+    check('estimate holds between batches', reading.update(prompt(600), 3000, 100).finishAt, 4000);
+    check('unknown prompt size',
+        new Util.LiveTracker().update({phase: 'prompt', promptTokens: 0, promptDone: 0}, 0),
+        {phase: 'prompt', progress: null, finishAt: null});
 }
 
 print(`${count - failures}/${count} unit checks passed`);

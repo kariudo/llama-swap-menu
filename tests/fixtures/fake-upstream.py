@@ -11,10 +11,14 @@ KIND makes it behave like a real backend: it answers 404 to paths it does not
 know, and "tts", "comfy" or "sd" add that server's identifying endpoint.
 
 A POST whose JSON body has a "delay" field answers after that many seconds,
-standing in for a slow generation.
+standing in for a slow generation: for the first PROMPT_SHARE of it, it
+reads the prompt in batches, then generates at GEN_RATE tokens/s. Without a
+KIND, "/slots" reports this the way llama-server does, and the answer carries
+llama-server's timings.
 """
 import json
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -29,6 +33,54 @@ KNOWN = {
     'strict': {},
 }
 
+PROMPT_TOKENS = 1000
+PROMPT_CACHED = 200
+PROMPT_BATCH = 200
+PROMPT_SHARE = 0.4
+GEN_RATE = 20.0
+PROMPT_RATE = 400.0
+
+# Requests being answered: (started, delay)
+busy = []
+busy_lock = threading.Lock()
+
+
+def slot(started, delay, now):
+    elapsed = now - started
+    reading = delay * PROMPT_SHARE
+    if elapsed < reading:
+        batches = int(elapsed / reading * (PROMPT_TOKENS - PROMPT_CACHED) / PROMPT_BATCH)
+        return {'is_processing': True, 'n_prompt_tokens': PROMPT_TOKENS,
+                'n_prompt_tokens_cache': PROMPT_CACHED,
+                'n_prompt_tokens_processed': batches * PROMPT_BATCH,
+                'next_token': [{'n_decoded': 0}]}
+    return {'is_processing': True, 'n_prompt_tokens': PROMPT_TOKENS,
+            'n_prompt_tokens_cache': PROMPT_CACHED,
+            'n_prompt_tokens_processed': PROMPT_TOKENS - PROMPT_CACHED,
+            'next_token': [{'n_decoded': int((elapsed - reading) * GEN_RATE)}]}
+
+
+def slots():
+    now = time.time()
+    with busy_lock:
+        entries = [slot(started, delay, now) for started, delay in busy]
+    entries.append({'is_processing': False, 'next_token': [{'n_decoded': 0}]})
+    return [dict(entry, id=index) for index, entry in enumerate(entries)]
+
+
+COMPLETION = json.dumps({
+    'id': 'chatcmpl-1', 'object': 'chat.completion', 'model': 'fake',
+    'choices': [{'index': 0, 'finish_reason': 'stop',
+                 'message': {'role': 'assistant', 'content': 'hi'}}],
+    'usage': {'prompt_tokens': PROMPT_TOKENS, 'completion_tokens': 40,
+              'total_tokens': PROMPT_TOKENS + 40},
+    'timings': {'cache_n': PROMPT_CACHED,
+                'prompt_n': PROMPT_TOKENS - PROMPT_CACHED, 'prompt_ms': 2000.0,
+                'prompt_per_second': PROMPT_RATE,
+                'predicted_n': 40, 'predicted_ms': 2000.0,
+                'predicted_per_second': GEN_RATE},
+}).encode()
+
 
 class Handler(BaseHTTPRequestHandler):
     def _ok(self, body=b'{"status":"ok"}'):
@@ -42,6 +94,9 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split('?')[0]
         if path == '/' and ROOT_STATUS != 200:
             self.send_error(ROOT_STATUS)
+            return
+        if path == '/slots' and not KIND:
+            self._ok(json.dumps(slots()).encode())
             return
         if KIND:
             if path in KNOWN[KIND]:
@@ -59,8 +114,15 @@ class Handler(BaseHTTPRequestHandler):
             delay = float(json.loads(body).get('delay', 0))
         except (ValueError, AttributeError):
             delay = 0
-        time.sleep(delay)
-        self._ok()
+        entry = (time.time(), delay)
+        with busy_lock:
+            busy.append(entry)
+        try:
+            time.sleep(delay)
+        finally:
+            with busy_lock:
+                busy.remove(entry)
+        self._ok(COMPLETION if not KIND else b'{"status":"ok"}')
 
     def log_message(self, *args):
         pass

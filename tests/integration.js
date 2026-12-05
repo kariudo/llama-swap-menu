@@ -228,13 +228,15 @@ async function testMonitor(useEvents) {
     await monitor.loadModel('quick-model');
     await waitFor(`${mode}: quick model ready`, () => state('quick-model') === 'ready');
 
-    // Requests in flight are only reported by the event stream.
+    // Requests in flight, live progress and token rates need the stream.
     const inflight = () => monitor.requestsFor('quick-model');
-    let requestSignals = 0;
-    monitor.connect('requests-changed', () => requestSignals++);
+    const live = () => monitor.liveFor('quick-model');
+    let activitySignals = 0;
+    monitor.connect('activity-changed', () => activitySignals++);
+    monitor.setLiveWatch(true);
     const answered = Promise.all([
-        slowRequest('quick-model', 2),
-        slowRequest('quick-model', 2),
+        slowRequest('quick-model', 6),
+        slowRequest('quick-model', 6),
     ]);
     if (useEvents) {
         await waitFor(`${mode}: requests in flight are reported`,
@@ -246,14 +248,42 @@ async function testMonitor(useEvents) {
             inflight().every(r => Math.abs(Date.now() - r.startedAt) < 2000));
         check(`${mode}: other models have no requests`,
             monitor.requestsFor('slow-model').length === 0);
+
+        // The stand-in reads its 1000-token prompt (200 cached) for 2.4 s,
+        // then generates 20 tokens/s per request.
+        await waitFor(`${mode}: prompt progress is sampled`,
+            () => live()?.phase === 'prompt' && live().progress >= 0.2);
+        check(`${mode}: prompt progress is a fraction`,
+            live()?.progress <= 1, `(${JSON.stringify(live())})`);
+        await waitFor(`${mode}: prompt gets a time estimate`,
+            () => live()?.phase !== 'prompt' || live().finishAt > Date.now() - 1000);
+        await waitFor(`${mode}: generation rate is sampled`,
+            () => live()?.phase === 'generating' && live().rate > 0);
+        await sleep(1500);
+        check(`${mode}: generation rate adds up both requests`,
+            live()?.rate > 30 && live()?.rate < 50, `(${JSON.stringify(live())})`);
+
         await answered;
         await waitFor(`${mode}: finished requests are removed`, () => inflight().length === 0);
-        check(`${mode}: request changes are signalled`, requestSignals >= 4, `(${requestSignals})`);
+        await waitFor(`${mode}: live progress ends with the requests`, () => live() === null);
+        await waitFor(`${mode}: finished request rates are picked up`,
+            () => monitor.rateFor('quick-model')?.genRate === 20);
+        check(`${mode}: prompt rate is picked up`,
+            monitor.rateFor('quick-model')?.promptRate === 400,
+            `(${JSON.stringify(monitor.rateFor('quick-model'))})`);
+        check(`${mode}: activity is signalled`, activitySignals >= 6, `(${activitySignals})`);
+
+        // After reconnecting, rates are looked up for running models.
+        monitor.restart();
+        await waitFor(`${mode}: rates are known again after reconnecting`,
+            () => monitor.rateFor('quick-model')?.genRate === 20);
     } else {
         await answered;
-        check(`${mode}: no request reporting`,
-            !monitor.requestsSupported && requestSignals === 0);
+        check(`${mode}: no activity reporting`,
+            !monitor.requestsSupported && activitySignals === 0 &&
+            live() === null && monitor.rateFor('quick-model') === null);
     }
+    monitor.setLiveWatch(false);
 
     await monitor.unloadAll();
     await waitFor(`${mode}: unload all`, () => monitor.activeModels.length === 0);
