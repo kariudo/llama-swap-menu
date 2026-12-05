@@ -277,6 +277,20 @@ async function testMonitor(useEvents) {
         monitor.restart();
         await waitFor(`${mode}: rates are known again after reconnecting`,
             () => monitor.rateFor('quick-model')?.genRate === 20);
+
+        // With the menu closed, the top bar can still ask for live speed;
+        // it is sampled only while requests are in flight.
+        monitor.setLiveWatch(false);
+        monitor.setBackgroundSampling(1);
+        await waitFor(`${mode}: connected again`, () => monitor.requestsSupported);
+        check(`${mode}: nothing sampled while idle`, live() === null);
+        const background = slowRequest('quick-model', 5);
+        await waitFor(`${mode}: background sampling sees generation`,
+            () => live()?.phase === 'generating' && live().rate > 0);
+        await background;
+        await waitFor(`${mode}: background sampling stops with the requests`,
+            () => inflight().length === 0 && live() === null);
+        monitor.setBackgroundSampling(0);
     } else {
         await answered;
         check(`${mode}: no activity reporting`,

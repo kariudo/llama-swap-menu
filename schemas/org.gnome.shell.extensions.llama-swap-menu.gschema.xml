@@ -6,6 +6,11 @@
     <value value="1" nick="center"/>
     <value value="2" nick="right"/>
   </enum>
+  <enum id="org.gnome.shell.extensions.llama-swap-menu.PanelSpeed">
+    <value value="0" nick="off"/>
+    <value value="1" nick="last"/>
+    <value value="2" nick="live"/>
+  </enum>
   <enum id="org.gnome.shell.extensions.llama-swap-menu.SortOrder">
     <value value="0" nick="server"/>
     <value value="1" nick="name"/>
@@ -70,6 +75,26 @@
       <range min="4" max="40"/>
       <default>12</default>
       <summary>Maximum number of characters of the model name in the top bar</summary>
+    </key>
+    <key name="panel-speed" enum="org.gnome.shell.extensions.llama-swap-menu.PanelSpeed">
+      <default>'live'</default>
+      <summary>Token speed shown next to the icon</summary>
+      <description>“live” shows the speed while a model generates (llama.cpp models only; others fall back to their last request), “last” the speed of the last finished request, “off” nothing.</description>
+    </key>
+    <key name="live-interval" type="i">
+      <range min="1" max="30"/>
+      <default>2</default>
+      <summary>Seconds between live speed updates in the top bar</summary>
+      <description>Only used while a model is answering requests and the menu is closed; the open menu updates every second.</description>
+    </key>
+    <key name="panel-requests" type="b">
+      <default>true</default>
+      <summary>Show the number of requests in flight next to the icon</summary>
+      <description>Only shown while two or more requests are in flight.</description>
+    </key>
+    <key name="panel-pulse-busy" type="b">
+      <default>true</default>
+      <summary>Pulse the icon while models answer requests</summary>
     </key>
 
     <!-- Menu -->

@@ -33,6 +33,10 @@ it is not part of llama-swap and is not affiliated with it.
   request. While the menu is open, llama.cpp models also show their live
   speed, and while they read a long prompt, a progress bar with an estimate
   of the time left.
+- **Activity at a glance.** Optionally, the top bar shows the token speed
+  (live, or of the last request), a counter when two or more requests are in
+  flight, and a pulsing icon while models work. All of it disappears when the
+  models are idle.
 - **API key support.** The extension asks for the key when the server needs
   one and keeps it in the GNOME keyring, not in plain-text settings.
 - **Shortcuts** to the llama-swap web UI and to its configuration file, in
@@ -119,7 +123,7 @@ Connection** tells you whether the address and key work.
 | Page | What you can change |
 |---|---|
 | **Connection** | Server address, API key, TLS verification, request timeout, live updates or polling interval |
-| **Appearance** | Position in the top bar, model name next to the icon and its maximum length, model order, filter field, unlisted models, list height, and per model: an alias, capability badges, pinned and hidden |
+| **Appearance** | Position in the top bar, model name next to the icon and its maximum length, top bar activity (token speed, request count, pulsing icon, live update interval), model order, filter field, unlisted models, list height, and per model: an alias, capability badges, pinned and hidden |
 | **Behavior** | Which notifications to show, and whether to confirm unloading everything or stopping the service |
 | **Service** | The systemd unit and its scope, with detection; the configuration file and the editor that opens it |
 
@@ -160,7 +164,7 @@ forgets it when it restarts. Delete that file to start over.
 | Models and their state | `GET /api/events` (stream), or `GET /v1/models` + `GET /running` when polling |
 | Requests in flight | `GET /api/events` (`inflight` events; not available when polling) |
 | Rates of finished requests | `GET /api/metrics/activity`, after `activity` events |
-| Live speed and prompt progress | `GET /upstream/{model}/slots` (llama.cpp only; every second, only while the menu is open and the model is busy) |
+| Live speed and prompt progress | `GET /upstream/{model}/slots` (llama.cpp only; only while a model is busy: every second with the menu open, otherwise every few seconds if the top bar shows live speed) |
 | Load a model | `GET /upstream/{model}/` |
 | Unload a model | `POST /api/models/unload/{model}` |
 | Unload everything | `POST /api/models/unload` (falls back to `GET /unload`) |

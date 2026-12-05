@@ -27,6 +27,7 @@ const CONNECTION_KEYS = [
 ];
 const SERVICE_KEYS = ['manage-service', 'service-scope', 'service-unit'];
 const PLACEMENT_KEYS = ['panel-position', 'panel-index'];
+const SAMPLING_KEYS = ['panel-speed', 'live-interval'];
 
 export default class LlamaSwapExtension extends Extension {
     enable() {
@@ -77,6 +78,12 @@ export default class LlamaSwapExtension extends Extension {
             this._settings.connectObject(
                 `changed::${key}`, () => this._createIndicator(), this);
         }
+
+        for (const key of SAMPLING_KEYS) {
+            this._settings.connectObject(
+                `changed::${key}`, () => this._applySampling(), this);
+        }
+        this._applySampling();
 
         this._settings.connectObject(
             'changed::config-path', () => this._applyConfigPath(), this);
@@ -246,6 +253,13 @@ export default class LlamaSwapExtension extends Extension {
         });
         if (baseUrl)
             this._monitor.start();
+    }
+
+    /** Keep live speed coming for the top bar, if it shows it. */
+    _applySampling() {
+        const live = this._settings.get_string('panel-speed') === 'live';
+        this._monitor.setBackgroundSampling(
+            live ? this._settings.get_int('live-interval') : 0);
     }
 
     /**
