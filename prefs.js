@@ -603,7 +603,8 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
                     model.contextLength ||= known?.contextLength ?? 0;
                 }
                 serverModels = Util.sortModels(listed, {order: 'name'});
-            } catch {
+            } catch (e) {
+                console.warn(`llama-swap: listing the models failed: ${e.message}`);
                 serverModels = [];
             }
             refresh.sensitive = true;
