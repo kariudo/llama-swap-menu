@@ -29,6 +29,10 @@ it is not part of llama-swap and is not affiliated with it.
 - **Requests in flight.** Each running model shows how many requests it is
   working on and how long the oldest has run, and whether they are still
   waiting or already being answered. Needs the event stream.
+- **Token rates.** Idle models show the generation speed of their last
+  request. While the menu is open, llama.cpp models also show their live
+  speed, and while they read a long prompt, a progress bar with an estimate
+  of the time left.
 - **API key support.** The extension asks for the key when the server needs
   one and keeps it in the GNOME keyring, not in plain-text settings.
 - **Shortcuts** to the llama-swap web UI and to its configuration file, in
@@ -155,6 +159,8 @@ forgets it when it restarts. Delete that file to start over.
 | Version | `GET /api/version` |
 | Models and their state | `GET /api/events` (stream), or `GET /v1/models` + `GET /running` when polling |
 | Requests in flight | `GET /api/events` (`inflight` events; not available when polling) |
+| Rates of finished requests | `GET /api/metrics/activity`, after `activity` events |
+| Live speed and prompt progress | `GET /upstream/{model}/slots` (llama.cpp only; every second, only while the menu is open and the model is busy) |
 | Load a model | `GET /upstream/{model}/` |
 | Unload a model | `POST /api/models/unload/{model}` |
 | Unload everything | `POST /api/models/unload` (falls back to `GET /unload`) |

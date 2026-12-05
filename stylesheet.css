@@ -59,6 +59,20 @@
     font-weight: bold;
 }
 
+/* The line below a running model's name: text, and while a prompt is
+   read, a progress bar with the time left beside it. */
+.llama-swap-subtitle-box {
+    spacing: 8px;
+}
+
+.llama-swap-progress {
+    min-width: 4em;
+    height: 4px;
+    -barlevel-height: 4px;
+    -barlevel-background-color: rgba(127, 127, 127, 0.3);
+    -barlevel-active-background-color: -st-accent-color;
+}
+
 .llama-swap-row-button {
     padding: 6px;
 }
