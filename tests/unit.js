@@ -6,6 +6,7 @@ import GLib from 'gi://GLib';
 import System from 'system';
 
 import * as Util from '../lib/util.js';
+import {parseInflightEvent} from '../lib/client.js';
 
 let failures = 0;
 let count = 0;
@@ -242,6 +243,34 @@ check('missing context', Util.formatContextLength(undefined), '');
     emitter.disconnect(id);
     emitter.emit('ping', 2);
     check('emitter delivers and disconnects', seen, [1]);
+}
+
+// parseInflightEvent
+{
+    const raw = {
+        id: 7, model: 'm1', method: 'POST', req_path: '/v1/chat/completions',
+        req_headers: {}, resp_headers: {}, elapsed_ms: 0,
+    };
+    check('empty snapshot', parseInflightEvent({operation: 'snapshot'}, 1000),
+        {operation: 'snapshot', requests: []});
+    check('upsert is normalised', parseInflightEvent({operation: 'upsert', request: raw}, 1000),
+        {
+            operation: 'upsert',
+            request: {
+                id: '7', model: 'm1', method: 'POST', path: '/v1/chat/completions',
+                responding: false, startedAt: 1000,
+            },
+        });
+    const answering = parseInflightEvent({
+        operation: 'snapshot',
+        requests: [{...raw, resp_headers: {'Content-Type': 'text/event-stream'}, elapsed_ms: 4200}, null],
+    }, 10000);
+    check('snapshot drops junk', answering.requests.length, 1);
+    check('response headers mean answering', answering.requests[0].responding, true);
+    check('start is measured on our clock', answering.requests[0].startedAt, 5800);
+    check('removal', parseInflightEvent({operation: 'remove', id: 7}), {operation: 'remove', id: '7'});
+    check('removal without id is ignored', parseInflightEvent({operation: 'remove'}), null);
+    check('unknown operations are ignored', parseInflightEvent({operation: 'other'}), null);
 }
 
 print(`${count - failures}/${count} unit checks passed`);

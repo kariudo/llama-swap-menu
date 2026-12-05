@@ -26,6 +26,9 @@ it is not part of llama-swap and is not affiliated with it.
   system) that runs llama-swap. The unit is detected automatically.
 - **Live updates** through llama-swap's event stream, with automatic fallback
   to polling.
+- **Requests in flight.** Each running model shows how many requests it is
+  working on and how long the oldest has run, and whether they are still
+  waiting or already being answered. Needs the event stream.
 - **API key support.** The extension asks for the key when the server needs
   one and keeps it in the GNOME keyring, not in plain-text settings.
 - **Shortcuts** to the llama-swap web UI and to its configuration file, in
@@ -151,6 +154,7 @@ forgets it when it restarts. Delete that file to start over.
 |---|---|
 | Version | `GET /api/version` |
 | Models and their state | `GET /api/events` (stream), or `GET /v1/models` + `GET /running` when polling |
+| Requests in flight | `GET /api/events` (`inflight` events; not available when polling) |
 | Load a model | `GET /upstream/{model}/` |
 | Unload a model | `POST /api/models/unload/{model}` |
 | Unload everything | `POST /api/models/unload` (falls back to `GET /unload`) |
