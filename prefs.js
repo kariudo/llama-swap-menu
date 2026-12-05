@@ -137,13 +137,8 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
     }
 
     _configureClient(context) {
-        const {settings, client} = context;
-        client.configure({
-            baseUrl: Util.normalizeBaseUrl(settings.get_string('server-url')),
-            apiKey: context.apiKey,
-            timeout: settings.get_int('request-timeout'),
-            tlsVerify: settings.get_boolean('tls-verify'),
-        });
+        context.client.configure(
+            Util.connectionConfig(context.settings, context.apiKey));
     }
 
     // ---- Connection ------------------------------------------------------
@@ -343,9 +338,7 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             lower: 1, upper: 30,
         });
         const syncInterval = () => {
-            interval.sensitive = settings.get_string('panel-speed') === 'live' ||
-                settings.get_boolean('panel-prompt-percent') ||
-                settings.get_boolean('prompt-time-left');
+            interval.sensitive = Util.wantsLiveSampling(settings);
         };
         syncInterval();
         const ids = ['changed::panel-speed', 'changed::panel-prompt-percent', 'changed::prompt-time-left']
@@ -402,9 +395,7 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
         let serverModels = [];
 
         const {hints} = context;
-        const syncHintsPath = () => hints.setPath(
-            Util.expandPath(settings.get_string('config-path')) ||
-            Util.defaultConfigPath());
+        const syncHintsPath = () => hints.setPath(Util.configPath(settings));
         const getManual = () => settings.get_value('model-traits').deepUnpack();
         const setManual = manual => settings.set_value(
             'model-traits', new GLib.Variant('a{sas}', manual));
@@ -451,10 +442,16 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
                 text: getAliases()[model.id] ?? '',
                 width_chars: 24,
             });
-            alias.connect('changed', () => {
-                setAlias(model.id, alias.text.trim());
+            // Saved when done rather than on every keystroke: each change
+            // makes the shell redo its menu.
+            const saveAlias = () => {
+                const text = alias.text.trim();
+                if (text === (getAliases()[model.id] ?? ''))
+                    return;
+                setAlias(model.id, text);
                 onChanged();
-            });
+            };
+            alias.connect('activate', saveAlias);
             box.append(alias);
             box.append(new Gtk.Separator());
 
@@ -501,12 +498,14 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             automatic.connect('toggled', store);
             show();
 
+            const popover = new Gtk.Popover({child: box});
+            popover.connect('closed', saveAlias);
             return new Gtk.MenuButton({
                 icon_name: 'document-properties-symbolic',
                 tooltip_text: _('Alias and badges'),
                 valign: Gtk.Align.CENTER,
                 css_classes: ['flat'],
-                popover: new Gtk.Popover({child: box}),
+                popover,
             });
         };
 
@@ -603,7 +602,8 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
                     model.contextLength ||= known?.contextLength ?? 0;
                 }
                 serverModels = Util.sortModels(listed, {order: 'name'});
-            } catch {
+            } catch (e) {
+                console.warn(`llama-swap: listing the models failed: ${e.message}`);
                 serverModels = [];
             }
             refresh.sensitive = true;
@@ -836,9 +836,7 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
         const choose = flatButton('document-open-symbolic', _('Choose a file'));
         choose.connect('clicked', () => {
             const dialog = new Gtk.FileDialog({title: _('llama-swap Configuration')});
-            const current = Gio.File.new_for_path(
-                Util.expandPath(settings.get_string('config-path')) ||
-                Util.defaultConfigPath());
+            const current = Gio.File.new_for_path(Util.configPath(settings));
             if (current.query_exists(null))
                 dialog.initial_file = current;
             dialog.open(window, null, (_dialog, result) => {

@@ -7,6 +7,7 @@ import System from 'system';
 
 import * as Util from '../lib/util.js';
 import {parseActivity, parseInflightEvent, parseSlots} from '../lib/client.js';
+import {parseExecStart} from '../lib/service.js';
 
 let failures = 0;
 let count = 0;
@@ -132,6 +133,41 @@ check('embeddings and reranker',
 check('traits keep a stable order',
     Util.modelTraits({capabilities: {reranker: true, function_calling: true}}), ['tools', 'reranker']);
 check('null entry is tolerated', Util.modelTraits(null), []);
+
+// Settings helpers, against a stand-in for Gio.Settings
+const fakeSettings = values => ({
+    get_string: key => values[key] ?? '',
+    get_int: key => values[key] ?? 0,
+    get_boolean: key => values[key] ?? false,
+});
+check('connection config from settings', Util.connectionConfig(fakeSettings({
+    'server-url': 'http://host:8080/', 'request-timeout': 15, 'tls-verify': true,
+}), 'k'), {baseUrl: 'http://host:8080', apiKey: 'k', timeout: 15, tlsVerify: true});
+check('invalid address gives no base url',
+    Util.connectionConfig(fakeSettings({'server-url': 'nope'}), '').baseUrl, null);
+check('config path falls back to the default',
+    Util.configPath(fakeSettings({})), Util.defaultConfigPath());
+check('config path expands ~',
+    Util.configPath(fakeSettings({'config-path': '~/c.yaml'})),
+    GLib.build_filenamev([GLib.get_home_dir(), 'c.yaml']));
+check('no live sampling by default', Util.wantsLiveSampling(fakeSettings({})), false);
+check('live speed samples', Util.wantsLiveSampling(fakeSettings({'panel-speed': 'live'})), true);
+check('prompt percent samples',
+    Util.wantsLiveSampling(fakeSettings({'panel-prompt-percent': true})), true);
+check('server host drops scheme and slash', Util.serverHost('https://a.b:1/'), 'a.b:1');
+check('server host of nothing', Util.serverHost(null), '');
+
+// parseExecStart
+check('listen and config', parseExecStart(
+    ['/usr/bin/llama-swap', '--config', '/etc/ls.yaml', '--listen', ':9000']),
+{serverUrl: 'http://127.0.0.1:9000', configPath: '/etc/ls.yaml'});
+check('inline values and tls', parseExecStart(
+    ['llama-swap', '--listen=0.0.0.0:8443', '--tls-cert-file=/c.pem']),
+{serverUrl: 'https://127.0.0.1:8443', configPath: null});
+check('any IPv6 address becomes loopback',
+    parseExecStart(['llama-swap', '-listen', '[::]:8080']).serverUrl, 'http://[::1]:8080');
+check('no listen option', parseExecStart(['llama-swap', '--watch-config']),
+    {serverUrl: null, configPath: null});
 
 // displayName
 check('no alias shows the id', Util.displayName('qwen3.6-35b', {}), 'qwen3.6-35b');
