@@ -325,17 +325,28 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             title: _('Token Speed'),
             subtitle: _('Live speed needs llama.cpp; other servers show their last request'),
         }));
+        activity.add(comboRow(settings, 'panel-prompt', [
+            ['off', _('Off')],
+            ['time', _('Time Left')],
+            ['percent', _('Percentage')],
+            ['both', _('Both')],
+        ], {
+            title: _('Prompt Progress'),
+            subtitle: _('In place of the token speed while a llama.cpp model reads a long prompt'),
+        }));
         const interval = spinRow(settings, 'live-interval', {
             title: _('Live Update Interval'),
             subtitle: _('Seconds between updates while the menu is closed'),
             lower: 1, upper: 30,
         });
         const syncInterval = () => {
-            interval.sensitive = settings.get_string('panel-speed') === 'live';
+            interval.sensitive = settings.get_string('panel-speed') === 'live' ||
+                settings.get_string('panel-prompt') !== 'off';
         };
         syncInterval();
-        const speedId = settings.connect('changed::panel-speed', syncInterval);
-        interval.connect('destroy', () => settings.disconnect(speedId));
+        const ids = ['changed::panel-speed', 'changed::panel-prompt']
+            .map(signal => settings.connect(signal, syncInterval));
+        interval.connect('destroy', () => ids.forEach(id => settings.disconnect(id)));
         activity.add(interval);
         activity.add(switchRow(settings, 'panel-requests', {
             title: _('Request Count'),

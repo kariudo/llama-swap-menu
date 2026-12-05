@@ -11,6 +11,12 @@
     <value value="1" nick="last"/>
     <value value="2" nick="live"/>
   </enum>
+  <enum id="org.gnome.shell.extensions.llama-swap-menu.PanelPrompt">
+    <value value="0" nick="off"/>
+    <value value="1" nick="time"/>
+    <value value="2" nick="percent"/>
+    <value value="3" nick="both"/>
+  </enum>
   <enum id="org.gnome.shell.extensions.llama-swap-menu.SortOrder">
     <value value="0" nick="server"/>
     <value value="1" nick="name"/>
@@ -86,6 +92,11 @@
       <default>2</default>
       <summary>Seconds between live speed updates in the top bar</summary>
       <description>Only used while a model is answering requests and the menu is closed; the open menu updates every second.</description>
+    </key>
+    <key name="panel-prompt" enum="org.gnome.shell.extensions.llama-swap-menu.PanelPrompt">
+      <default>'time'</default>
+      <summary>Prompt progress shown next to the icon</summary>
+      <description>While a llama.cpp model reads a long prompt, in place of the token speed: the time left, how far along it is, both, or nothing.</description>
     </key>
     <key name="panel-requests" type="b">
       <default>true</default>
