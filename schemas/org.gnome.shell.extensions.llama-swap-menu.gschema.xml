@@ -98,6 +98,10 @@
       <summary>Prompt progress shown next to the icon</summary>
       <description>While a llama.cpp model reads a long prompt, in place of the token speed: the time left, how far along it is, both, or nothing.</description>
     </key>
+    <key name="panel-compact" type="b">
+      <default>false</default>
+      <summary>Use smaller text next to the icon</summary>
+    </key>
     <key name="panel-requests" type="b">
       <default>true</default>
       <summary>Show the number of requests in flight next to the icon</summary>

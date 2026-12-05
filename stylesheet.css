@@ -8,6 +8,16 @@
     padding-right: 8px;
 }
 
+/* Smaller name and speed when asked for; the request bubble keeps its size. */
+.llama-swap-panel-compact {
+    spacing: 4px;
+}
+
+.llama-swap-panel-compact .llama-swap-panel-name,
+.llama-swap-panel-compact .llama-swap-panel-speed {
+    font-size: 0.85em;
+}
+
 /* Fixed-width digits, so a changing speed does not shift its neighbours. */
 .llama-swap-panel-speed {
     font-feature-settings: "tnum";
