@@ -28,7 +28,7 @@ const CONNECTION_KEYS = [
 const SERVICE_KEYS = ['manage-service', 'service-scope', 'service-unit'];
 const PLACEMENT_KEYS = ['panel-position', 'panel-index'];
 const SAMPLING_KEYS = [
-    'panel-speed', 'panel-prompt', 'live-interval',
+    'panel-speed', 'panel-prompt-percent', 'prompt-time-left', 'live-interval',
 ];
 
 export default class LlamaSwapExtension extends Extension {
@@ -260,7 +260,8 @@ export default class LlamaSwapExtension extends Extension {
     /** Keep live figures coming for the top bar, if it shows any. */
     _applySampling() {
         const live = this._settings.get_string('panel-speed') === 'live' ||
-            this._settings.get_string('panel-prompt') !== 'off';
+            this._settings.get_boolean('panel-prompt-percent') ||
+            this._settings.get_boolean('prompt-time-left');
         this._monitor.setBackgroundSampling(
             live ? this._settings.get_int('live-interval') : 0);
     }

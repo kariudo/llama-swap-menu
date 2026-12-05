@@ -329,14 +329,13 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             title: _('Token Speed'),
             subtitle: _('Live speed needs llama.cpp; other servers show their last request'),
         }));
-        activity.add(comboRow(settings, 'panel-prompt', [
-            ['off', _('Off')],
-            ['time', _('Time Left')],
-            ['percent', _('Percentage')],
-            ['both', _('Both')],
-        ], {
-            title: _('Prompt Progress'),
-            subtitle: _('In place of the token speed while a llama.cpp model reads a long prompt'),
+        activity.add(switchRow(settings, 'panel-prompt-percent', {
+            title: _('Prompt Percentage'),
+            subtitle: _('How far along a llama.cpp model is with a long prompt, in place of the token speed'),
+        }));
+        activity.add(switchRow(settings, 'prompt-time-left', {
+            title: _('Prompt Time Left'),
+            subtitle: _('Experimental: guess the time left while a prompt is read, in the menu and the top bar. Accuracy may be low.'),
         }));
         const interval = spinRow(settings, 'live-interval', {
             title: _('Live Update Interval'),
@@ -345,10 +344,11 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
         });
         const syncInterval = () => {
             interval.sensitive = settings.get_string('panel-speed') === 'live' ||
-                settings.get_string('panel-prompt') !== 'off';
+                settings.get_boolean('panel-prompt-percent') ||
+                settings.get_boolean('prompt-time-left');
         };
         syncInterval();
-        const ids = ['changed::panel-speed', 'changed::panel-prompt']
+        const ids = ['changed::panel-speed', 'changed::panel-prompt-percent', 'changed::prompt-time-left']
             .map(signal => settings.connect(signal, syncInterval));
         interval.connect('destroy', () => ids.forEach(id => settings.disconnect(id)));
         activity.add(interval);

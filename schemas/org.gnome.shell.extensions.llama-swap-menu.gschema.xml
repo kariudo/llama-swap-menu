@@ -11,12 +11,6 @@
     <value value="1" nick="last"/>
     <value value="2" nick="live"/>
   </enum>
-  <enum id="org.gnome.shell.extensions.llama-swap-menu.PanelPrompt">
-    <value value="0" nick="off"/>
-    <value value="1" nick="time"/>
-    <value value="2" nick="percent"/>
-    <value value="3" nick="both"/>
-  </enum>
   <enum id="org.gnome.shell.extensions.llama-swap-menu.SortOrder">
     <value value="0" nick="server"/>
     <value value="1" nick="name"/>
@@ -93,10 +87,15 @@
       <summary>Seconds between live speed updates in the top bar</summary>
       <description>Only used while a model is answering requests and the menu is closed; the open menu updates every second.</description>
     </key>
-    <key name="panel-prompt" enum="org.gnome.shell.extensions.llama-swap-menu.PanelPrompt">
-      <default>'time'</default>
-      <summary>Prompt progress shown next to the icon</summary>
-      <description>While a llama.cpp model reads a long prompt, in place of the token speed: the time left, how far along it is, both, or nothing.</description>
+    <key name="panel-prompt-percent" type="b">
+      <default>true</default>
+      <summary>Show how far along a prompt is next to the icon</summary>
+      <description>As a percentage, in place of the token speed, while a llama.cpp model reads a long prompt.</description>
+    </key>
+    <key name="prompt-time-left" type="b">
+      <default>false</default>
+      <summary>Show the time left to read a prompt</summary>
+      <description>Experimental. While a llama.cpp model reads a prompt, guess the time left from llama-server's batch counts and earlier prompts, in the menu and next to the icon. Accuracy may be low.</description>
     </key>
     <key name="panel-compact" type="b">
       <default>false</default>
