@@ -311,6 +311,10 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
         showLabel.bind_property('active', maxLength, 'sensitive',
             GObject.BindingFlags.SYNC_CREATE);
         panel.add(maxLength);
+        panel.add(switchRow(settings, 'panel-compact', {
+            title: _('Compact Text'),
+            subtitle: _('Smaller text next to the icon, to fit more in'),
+        }));
 
         const activity = new Adw.PreferencesGroup({
             title: _('Top Bar Activity'),

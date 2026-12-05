@@ -124,7 +124,7 @@ Connection** tells you whether the address and key work.
 | Page | What you can change |
 |---|---|
 | **Connection** | Server address, API key, TLS verification, request timeout, live updates or polling interval |
-| **Appearance** | Position in the top bar, model name next to the icon and its maximum length, top bar activity (token speed, prompt progress as time left or percentage, request count, pulsing icon, live update interval), model order, filter field, unlisted models, list height, and per model: an alias, capability badges, pinned and hidden |
+| **Appearance** | Position in the top bar, model name next to the icon and its maximum length, compact text, top bar activity (token speed, prompt progress as time left or percentage, request count, pulsing icon, live update interval), model order, filter field, unlisted models, list height, and per model: an alias, capability badges, pinned and hidden |
 | **Behavior** | Which notifications to show, and whether to confirm unloading everything or stopping the service |
 | **Service** | The systemd unit and its scope, with detection; the configuration file and the editor that opens it |
 
