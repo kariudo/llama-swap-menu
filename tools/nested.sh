@@ -136,6 +136,11 @@ while [ $# -gt 0 ]; do
 done
 
 [ -f "$ZIP" ] || die "$ZIP not found; run 'make pack' first"
+# Installing an old build looks exactly like a change that does not work.
+stale=$(find "$REPO/extension.js" "$REPO/prefs.js" "$REPO/lib" \
+    "$REPO/metadata.json" "$REPO/stylesheet.css" "$REPO/schemas" "$REPO/icons" \
+    -newer "$ZIP" -print -quit)
+[ -z "$stale" ] || die "${stale#"$REPO/"} is newer than the build; run 'make nested' (or 'make pack' first)"
 
 if $reset; then
     rm -rf "$PROFILE"
