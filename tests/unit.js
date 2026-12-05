@@ -284,9 +284,16 @@ check('activity without id', parseActivity({model: 'm1'}), null);
 
 // parseSlots
 check('llama-server slots', parseSlots([{
-    id: 0, is_processing: true, n_prompt_tokens: 84778, n_prompt_tokens_cache: 78128,
+    id: 0, id_task: 42765, is_processing: true, n_prompt_tokens: 84778, n_prompt_tokens_cache: 78128,
     n_prompt_tokens_processed: 703, next_token: [{n_decoded: 5948}],
-}]), [{processing: true, decoded: 5948, promptTokens: 84778, promptCached: 78128, promptProcessed: 703}]);
+}]), [{
+    processing: true, task: 42765, decoded: 5948,
+    promptTokens: 84778, promptCached: 78128, promptProcessed: 703,
+}]);
+check('idle slot task', parseSlots([{is_processing: false, id_task: -1}])[0].task, null);
+check('tasks name the requests worked on', Util.summarizeSlots([
+    {processing: true, task: 7, decoded: 3}, {processing: true, task: 9, decoded: 0},
+]).tasks, '7,9');
 check('older next_token object', parseSlots([{is_processing: false, next_token: {n_decoded: 3}}])[0].decoded, 3);
 check('other servers are not slots', parseSlots({status: 'ok'}), null);
 check('empty slots are not slots', parseSlots([]), null);
@@ -299,11 +306,15 @@ check('idle slots', Util.summarizeSlots([slotOf(false, 0)]), null);
 check('generating slots add up', Util.summarizeSlots([slotOf(true, 10), slotOf(true, 5), slotOf(false, 99)]),
     {phase: 'generating', decoded: 15});
 check('reading prompt', Util.summarizeSlots([slotOf(true, 0, 1000, 200, 400)]),
-    {phase: 'prompt', promptTokens: 1000, promptDone: 600});
+    {phase: 'prompt', promptNew: 800, promptDone: 400});
+// Seen on llama-server: a short prompt counts as processed at once.
+check('cached prompt with a few new tokens',
+    Util.summarizeSlots([slotOf(true, 0, 40842, 40505, 337)]),
+    {phase: 'prompt', promptNew: 337, promptDone: 337});
 check('generation wins over a prompt being read',
     Util.summarizeSlots([slotOf(true, 0, 1000, 0, 0), slotOf(true, 7)]).phase, 'generating');
-check('prompt progress never passes the prompt',
-    Util.summarizeSlots([slotOf(true, 0, 100, 90, 50)]).promptDone, 100);
+check('cache larger than the prompt',
+    Util.summarizeSlots([slotOf(true, 0, 100, 150, 0)]).promptNew, 0);
 
 // LiveTracker
 {
@@ -316,21 +327,119 @@ check('prompt progress never passes the prompt',
     check('a new answer starts over', tracker.update(gen(5), 9000).rate, null);
     check('idle resets', tracker.update(null, 10000), null);
 
-    const prompt = promptDone => ({phase: 'prompt', promptTokens: 1000, promptDone});
-    const reading = new Util.LiveTracker();
-    check('estimate from known prompt rate', reading.update(prompt(200), 0, 100),
-        {phase: 'prompt', progress: 0.2, finishAt: 8000});
+    const prompt = (promptDone, promptNew = 1000) => ({phase: 'prompt', promptNew, promptDone});
+    // Single batch: the count is complete at once, so the known pace decides.
+    const quick = new Util.LiveTracker();
+    check('estimate from known prompt rate', quick.update(prompt(1000), 5000, {promptRate: 100}),
+        {phase: 'prompt', startAt: 5000, finishAt: 15000, measured: false, min: 0, max: 0.5});
+    check('estimate holds while the count stands', quick.update(prompt(1000), 7000, {promptRate: 100}).finishAt, 15000);
     check('no estimate without any rate',
-        new Util.LiveTracker().update(prompt(200), 0).finishAt, null);
-    check('unchanged count keeps the estimate', reading.update(prompt(200), 1000, 100).finishAt, 9000);
-    // Moved 400 tokens in 2 s: 200 tokens/s, 400 left from t=2 s.
-    check('own pace replaces known rate', reading.update(prompt(600), 2000, 100),
-        {phase: 'prompt', progress: 0.6, finishAt: 4000});
-    check('estimate holds between batches', reading.update(prompt(600), 3000, 100).finishAt, 4000);
-    check('unknown prompt size',
-        new Util.LiveTracker().update({phase: 'prompt', promptTokens: 0, promptDone: 0}, 0),
-        {phase: 'prompt', progress: null, finishAt: null});
+        new Util.LiveTracker().update(prompt(1000), 0).finishAt, null);
+    check('no estimate with nothing new to read',
+        new Util.LiveTracker().update(prompt(0, 0), 0, {promptRate: 100}).finishAt, null);
+
+    // Several batches of 200: steps at 2 s and 4 s give 100 tokens/s. The
+    // batch queued at 4 s runs from 400, so 600 are left from then.
+    const long = new Util.LiveTracker();
+    long.update(prompt(200), 1000, {promptRate: 50});
+    long.update(prompt(400), 2000, {promptRate: 50});
+    check('one step still uses the known pace', long.update(prompt(400), 3000, {promptRate: 50}).finishAt, 21000);
+    check('two steps measure the pace', long.update(prompt(600), 4000, {promptRate: 50}),
+        {phase: 'prompt', startAt: 0, finishAt: 10000, measured: true, min: 0.4, max: 0.6});
+
+    // The known pace was far too quick: it said done by 2.5 s, but the
+    // count shows only 400 of 1000 queued, so the guess stops there. The
+    // count then says 6 s in all; the bar carries on from 40%.
+    const slower = new Util.LiveTracker();
+    slower.update(prompt(200), 0, {promptRate: 400});
+    check('guess stops at the batch being read',
+        Util.promptProgress(slower.update(prompt(400), 2000, {promptRate: 400}), 2400).progress, 0.4);
+    const moved = slower.update(prompt(600), 3000, {promptRate: 400});
+    check('slower pace keeps progress', Util.promptProgress(moved, 3000).progress, 0.4);
+    check('and finishes at the measured end', moved.finishAt, 6000);
+    check('later samples keep it moving',
+        Util.promptProgress(slower.update(prompt(600), 3500, {promptRate: 400}), 3500).progress, 0.5);
+
+    // The prompt began when its request arrived, not when first sampled.
+    check('request start anchors the estimate',
+        new Util.LiveTracker().update(prompt(1000), 5000, {promptRate: 100, startHint: 3500}),
+        {phase: 'prompt', startAt: 3500, finishAt: 13500, measured: false, min: 0, max: 0.5});
+    check('a start hint from the future is ignored',
+        new Util.LiveTracker().update(prompt(1000), 5000, {promptRate: 100, startHint: 9000}).startAt,
+        5000);
+    // A queued request arrived long ago, but its prompt only began once the
+    // answer before it ended, after the last sample of that.
+    const queued = new Util.LiveTracker();
+    queued.update(gen(50), 1000);
+    check('previous answer bounds the start',
+        queued.update(prompt(1000), 3000, {promptRate: 100, startHint: 0}).startAt, 1000);
+
+    // Read from 1 s, still reading at 2 s, answering at 4 s: it ended near
+    // 3 s, so 1000 tokens took 2 s.
+    const watched = new Util.LiveTracker();
+    watched.update(prompt(1000), 2000, {startHint: 1000});
+    check('no pace while still reading', watched.observedPromptRate, null);
+    watched.update(gen(10), 4000);
+    check('pace of a finished prompt is observed', watched.observedPromptRate, 500);
+    watched.update(gen(30), 5000);
+    check('observed pace is reported once', watched.observedPromptRate, null);
+
+    check('a pace seen here may fill the bar',
+        Util.promptProgress(new Util.LiveTracker().update(prompt(1000), 0,
+            {promptRate: 100, trusted: true}), 8000).progress, 0.8);
+
+    // A long prompt read in batches of 1000 out of 10000, at a pace that
+    // varies. However the estimate swings, the bar stays between the batch
+    // done and the batch being read, and only moves forwards.
+    const big = new Util.LiveTracker();
+    let shown = 0;
+    let bounded = true;
+    let forwards = true;
+    for (const [time, value] of [[0, 1000], [8000, 2000], [11000, 3000], [25000, 4000],
+        [27000, 5000], [40000, 6000], [41000, 7000], [60000, 8000]]) {
+        for (const at of [time, time + 500, time + 900]) {
+            const live = big.update(prompt(value, 10000), at, {promptRate: 2000});
+            const {progress} = Util.promptProgress(live, at);
+            if (live.measured && (progress < (value - 1000) / 10000 - 1e-9 || progress > value / 10000 + 1e-9))
+                bounded = false;
+            if (progress < shown - 1e-9)
+                forwards = false;
+            shown = progress;
+        }
+    }
+    check('long prompt stays within its batches', bounded, true);
+    check('long prompt only moves forwards', forwards, true);
+
+    // Seen on llama-server: an agent's next request starts before a sample
+    // catches the answer to the last one. A new task is a new prompt.
+    const agent = new Util.LiveTracker();
+    const task = (promptDone, promptNew, tasks) => ({phase: 'prompt', promptNew, promptDone, tasks});
+    agent.update(task(0, 1000, '1'), 0, {promptRate: 100, trusted: true});
+    const nearlyDone = agent.update(task(1000, 1000, '1'), 9500, {promptRate: 100, trusted: true});
+    check('first prompt nearly read', Util.promptProgress(nearlyDone, 9500).progress, 0.95);
+    const next = agent.update(task(0, 2000, '2'), 11000, {promptRate: 100, trusted: true});
+    check('next request starts afresh', Util.promptProgress(next, 11000).progress, 0);
+    check('from the last sample of the one before', next.startAt, 9500);
+    check('no pace taken from a prompt whose end was not seen', agent.observedPromptRate, null);
+
+    // Watching began half-way: the start is placed where that pace puts it.
+    // At 100 tokens/s with 600 done when the batch at 52 s began: 46 s.
+    const late = new Util.LiveTracker();
+    late.update(prompt(500), 50000);
+    late.update(prompt(600), 51000);
+    check('late start is backdated', late.update(prompt(700), 52000).startAt, 46000);
 }
+
+// promptProgress
+check('no estimate, no progress',
+    Util.promptProgress({phase: 'prompt', startAt: 0, finishAt: null}, 0), null);
+check('not reading', Util.promptProgress({phase: 'generating', rate: 3}, 0), null);
+const est = (min, max) => ({phase: 'prompt', startAt: 0, finishAt: 10000, min, max});
+check('half-way', Util.promptProgress(est(0, 0.99), 5000), {progress: 0.5, left: 5000, total: 10000});
+check('overdue stops at its limit', Util.promptProgress(est(0, 0.99), 12000),
+    {progress: 0.99, left: 0, total: 10000});
+check('never past the batch being read', Util.promptProgress(est(0.2, 0.3), 8000).progress, 0.3);
+check('never behind what is done', Util.promptProgress(est(0.6, 0.8), 1000).progress, 0.6);
 
 print(`${count - failures}/${count} unit checks passed`);
 System.exit(failures ? 1 : 0);

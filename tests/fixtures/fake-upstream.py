@@ -40,9 +40,10 @@ PROMPT_SHARE = 0.4
 GEN_RATE = 20.0
 PROMPT_RATE = 400.0
 
-# Requests being answered: (started, delay)
+# Requests being answered: (started, delay, task id)
 busy = []
 busy_lock = threading.Lock()
+next_task = [0]
 
 
 def slot(started, delay, now):
@@ -63,8 +64,10 @@ def slot(started, delay, now):
 def slots():
     now = time.time()
     with busy_lock:
-        entries = [slot(started, delay, now) for started, delay in busy]
-    entries.append({'is_processing': False, 'next_token': [{'n_decoded': 0}]})
+        entries = [dict(slot(started, delay, now), id_task=task)
+                   for started, delay, task in busy]
+    entries.append({'is_processing': False, 'id_task': -1,
+                    'next_token': [{'n_decoded': 0}]})
     return [dict(entry, id=index) for index, entry in enumerate(entries)]
 
 
@@ -114,8 +117,9 @@ class Handler(BaseHTTPRequestHandler):
             delay = float(json.loads(body).get('delay', 0))
         except (ValueError, AttributeError):
             delay = 0
-        entry = (time.time(), delay)
         with busy_lock:
+            next_task[0] += 1
+            entry = (time.time(), delay, next_task[0])
             busy.append(entry)
         try:
             time.sleep(delay)

@@ -12,6 +12,7 @@ import System from 'system';
 
 import {ErrorKind, LlamaSwapClient} from '../lib/client.js';
 import {ConnectionState, Monitor} from '../lib/monitor.js';
+import {promptProgress} from '../lib/util.js';
 
 const PORT = 19937;
 const API_KEY = 'integration-test-key';
@@ -235,8 +236,8 @@ async function testMonitor(useEvents) {
     monitor.connect('activity-changed', () => activitySignals++);
     monitor.setLiveWatch(true);
     const answered = Promise.all([
-        slowRequest('quick-model', 6),
-        slowRequest('quick-model', 6),
+        slowRequest('quick-model', 10),
+        slowRequest('quick-model', 10),
     ]);
     if (useEvents) {
         await waitFor(`${mode}: requests in flight are reported`,
@@ -249,14 +250,15 @@ async function testMonitor(useEvents) {
         check(`${mode}: other models have no requests`,
             monitor.requestsFor('slow-model').length === 0);
 
-        // The stand-in reads its 1000-token prompt (200 cached) for 2.4 s,
-        // then generates 20 tokens/s per request.
-        await waitFor(`${mode}: prompt progress is sampled`,
-            () => live()?.phase === 'prompt' && live().progress >= 0.2);
-        check(`${mode}: prompt progress is a fraction`,
-            live()?.progress <= 1, `(${JSON.stringify(live())})`);
+        // The stand-in reads its 1000-token prompt (200 cached) for 4 s in
+        // batches of 200, then generates 20 tokens/s per request.
+        // With no earlier prompt to go by, the pace comes from the count.
         await waitFor(`${mode}: prompt gets a time estimate`,
-            () => live()?.phase !== 'prompt' || live().finishAt > Date.now() - 1000);
+            () => live()?.phase === 'prompt' && live().finishAt !== null);
+        const estimate = promptProgress(live(), Date.now());
+        check(`${mode}: prompt estimate is plausible`,
+            estimate?.total > 2000 && estimate.total < 7000 &&
+            estimate.progress > 0 && estimate.progress < 1, `(${JSON.stringify(live())})`);
         await waitFor(`${mode}: generation rate is sampled`,
             () => live()?.phase === 'generating' && live().rate > 0);
         await sleep(1500);
