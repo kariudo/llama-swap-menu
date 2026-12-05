@@ -312,6 +312,40 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             GObject.BindingFlags.SYNC_CREATE);
         panel.add(maxLength);
 
+        const activity = new Adw.PreferencesGroup({
+            title: _('Top Bar Activity'),
+            description: _('Shown only while models answer requests, so the top bar stays quiet otherwise'),
+        });
+        page.add(activity);
+        activity.add(comboRow(settings, 'panel-speed', [
+            ['off', _('Off')],
+            ['last', _('Last Request')],
+            ['live', _('Live')],
+        ], {
+            title: _('Token Speed'),
+            subtitle: _('Live speed needs llama.cpp; other servers show their last request'),
+        }));
+        const interval = spinRow(settings, 'live-interval', {
+            title: _('Live Update Interval'),
+            subtitle: _('Seconds between updates while the menu is closed'),
+            lower: 1, upper: 30,
+        });
+        const syncInterval = () => {
+            interval.sensitive = settings.get_string('panel-speed') === 'live';
+        };
+        syncInterval();
+        const speedId = settings.connect('changed::panel-speed', syncInterval);
+        interval.connect('destroy', () => settings.disconnect(speedId));
+        activity.add(interval);
+        activity.add(switchRow(settings, 'panel-requests', {
+            title: _('Request Count'),
+            subtitle: _('When two or more requests are in flight'),
+        }));
+        activity.add(switchRow(settings, 'panel-pulse-busy', {
+            title: _('Pulse While Working'),
+            subtitle: _('The icon pulses while models answer requests'),
+        }));
+
         const menu = new Adw.PreferencesGroup({title: _('Menu')});
         page.add(menu);
         menu.add(comboRow(settings, 'sort-order', [

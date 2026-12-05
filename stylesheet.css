@@ -1,10 +1,26 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
 /* Top bar */
-.llama-swap-panel-label {
+.llama-swap-panel-text {
+    spacing: 6px;
     padding-left: 4px;
     /* Balance the space the icon has on the other side of the button. */
     padding-right: 8px;
+}
+
+/* Fixed-width digits, so a changing speed does not shift its neighbours. */
+.llama-swap-panel-speed {
+    font-feature-settings: "tnum";
+}
+
+/* Requests in flight, as a counter bubble. */
+.llama-swap-panel-badge {
+    font-size: 0.8em;
+    font-weight: bold;
+    font-feature-settings: "tnum";
+    padding: 0 5px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.2);
 }
 
 /* Menu */
