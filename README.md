@@ -31,12 +31,14 @@ it is not part of llama-swap and is not affiliated with it.
   waiting or already being answered. Needs the event stream.
 - **Token rates.** Idle models show the generation speed of their last
   request. While the menu is open, llama.cpp models also show their live
-  speed, and while they read a long prompt, a progress bar with an estimate
-  of the time left.
+  speed, and while they read a long prompt, a progress bar. An experimental
+  option, off by default, adds an estimate of the time left; accuracy may be
+  low.
 - **Activity at a glance.** Optionally, the top bar shows the token speed
   (live, or of the last request), a counter when two or more requests are in
-  flight, a pulsing icon while models work, and the time left or percentage
-  while a llama.cpp model reads a long prompt. All of it disappears when the models
+  flight, a pulsing icon while models work, and how far along a llama.cpp
+  model is with a long prompt (as a percentage, or experimentally the time
+  left). All of it disappears when the models
   are idle.
 - **API key support.** The extension asks for the key when the server needs
   one and keeps it in the GNOME keyring, not in plain-text settings.
@@ -124,7 +126,7 @@ Connection** tells you whether the address and key work.
 | Page | What you can change |
 |---|---|
 | **Connection** | Server address, API key, TLS verification, request timeout, live updates or polling interval |
-| **Appearance** | Position in the top bar, model name next to the icon and its maximum length, compact text, top bar activity (token speed, prompt progress as time left or percentage, request count, pulsing icon, live update interval), model order, filter field, unlisted models, list height, and per model: an alias, capability badges, pinned and hidden |
+| **Appearance** | Position in the top bar, model name next to the icon and its maximum length, compact text, top bar activity (token speed, prompt percentage, experimental prompt time left, request count, pulsing icon, live update interval), model order, filter field, unlisted models, list height, and per model: an alias, capability badges, pinned and hidden |
 | **Behavior** | Which notifications to show, and whether to confirm unloading everything or stopping the service |
 | **Service** | The systemd unit and its scope, with detection; the configuration file and the editor that opens it |
 
