@@ -9,10 +9,14 @@ answer 404 while being perfectly healthy.
 
 KIND makes it behave like a real backend: it answers 404 to paths it does not
 know, and "tts", "comfy" or "sd" add that server's identifying endpoint.
+
+A POST whose JSON body has a "delay" field answers after that many seconds,
+standing in for a slow generation.
 """
+import json
 import sys
 import time
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 time.sleep(float(sys.argv[2]) if len(sys.argv) > 2 else 0)
 ROOT_STATUS = int(sys.argv[3]) if len(sys.argv) > 3 else 200
@@ -50,11 +54,16 @@ class Handler(BaseHTTPRequestHandler):
         self._ok()
 
     def do_POST(self):
-        self.rfile.read(int(self.headers.get('Content-Length', 0)))
+        body = self.rfile.read(int(self.headers.get('Content-Length', 0)))
+        try:
+            delay = float(json.loads(body).get('delay', 0))
+        except (ValueError, AttributeError):
+            delay = 0
+        time.sleep(delay)
         self._ok()
 
     def log_message(self, *args):
         pass
 
 
-HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
+ThreadingHTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()

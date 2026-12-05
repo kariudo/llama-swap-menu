@@ -7,6 +7,7 @@
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Soup from 'gi://Soup?version=3.0';
 import System from 'system';
 
 import {ErrorKind, LlamaSwapClient} from '../lib/client.js';
@@ -79,6 +80,30 @@ models:
     return Gio.Subprocess.new(
         ['llama-swap', '-config', config, '-listen', `127.0.0.1:${PORT}`],
         Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
+}
+
+/**
+ * Send a completion request that the model takes a while to answer.
+ *
+ * @param {string} model - model id
+ * @param {number} delay - seconds the upstream waits before answering
+ * @returns {Promise<void>} settles once the answer is in
+ */
+function slowRequest(model, delay) {
+    const session = new Soup.Session({timeout: 0});
+    const message = Soup.Message.new('POST', `${BASE_URL}/v1/chat/completions`);
+    message.request_headers.append('Authorization', `Bearer ${API_KEY}`);
+    message.set_request_body_from_bytes('application/json',
+        new GLib.Bytes(new TextEncoder().encode(JSON.stringify({model, delay}))));
+    return new Promise(resolve => session.send_and_read_async(
+        message, GLib.PRIORITY_DEFAULT, null, (source, result) => {
+            try {
+                source.send_and_read_finish(result);
+            } catch {
+                // the checks below notice a request that went wrong
+            }
+            resolve();
+        }));
 }
 
 async function testClient() {
@@ -202,12 +227,41 @@ async function testMonitor(useEvents) {
 
     await monitor.loadModel('quick-model');
     await waitFor(`${mode}: quick model ready`, () => state('quick-model') === 'ready');
+
+    // Requests in flight are only reported by the event stream.
+    const inflight = () => monitor.requestsFor('quick-model');
+    let requestSignals = 0;
+    monitor.connect('requests-changed', () => requestSignals++);
+    const answered = Promise.all([
+        slowRequest('quick-model', 2),
+        slowRequest('quick-model', 2),
+    ]);
+    if (useEvents) {
+        await waitFor(`${mode}: requests in flight are reported`,
+            () => monitor.requestsSupported && inflight().length === 2);
+        check(`${mode}: requests belong to their model`,
+            inflight().every(r => r.path === '/v1/chat/completions' && r.method === 'POST'),
+            `(${JSON.stringify(inflight())})`);
+        check(`${mode}: start times are recent`,
+            inflight().every(r => Math.abs(Date.now() - r.startedAt) < 2000));
+        check(`${mode}: other models have no requests`,
+            monitor.requestsFor('slow-model').length === 0);
+        await answered;
+        await waitFor(`${mode}: finished requests are removed`, () => inflight().length === 0);
+        check(`${mode}: request changes are signalled`, requestSignals >= 4, `(${requestSignals})`);
+    } else {
+        await answered;
+        check(`${mode}: no request reporting`,
+            !monitor.requestsSupported && requestSignals === 0);
+    }
+
     await monitor.unloadAll();
     await waitFor(`${mode}: unload all`, () => monitor.activeModels.length === 0);
 
     monitor.destroy();
     check(`${mode}: stopped monitor is disabled`,
         monitor.connection === ConnectionState.DISABLED);
+    check(`${mode}: stopped monitor forgets requests`, !monitor.requestsSupported);
     client.destroy();
 }
 
