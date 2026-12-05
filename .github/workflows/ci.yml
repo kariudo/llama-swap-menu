@@ -24,7 +24,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            gjs libglib2.0-bin gettext make zip
+            gjs gir1.2-soup-3.0 libglib2.0-bin gettext make zip
 
       - run: npm ci
 
