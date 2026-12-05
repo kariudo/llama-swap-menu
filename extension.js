@@ -68,14 +68,6 @@ export default class LlamaSwapExtension extends Extension {
         // retry: the key may have become readable or changed meanwhile.
         this._monitor.refreshCredentials = () => this._refreshCredentials();
 
-        for (const key of CONNECTION_KEYS) {
-            this._settings.connectObject(
-                `changed::${key}`, () => this._applyConnection(), this);
-        }
-        for (const key of SERVICE_KEYS) {
-            this._settings.connectObject(
-                `changed::${key}`, () => this._applyService(), this);
-        }
         for (const key of PLACEMENT_KEYS) {
             this._settings.connectObject(
                 `changed::${key}`, () => this._createIndicator(), this);
@@ -92,10 +84,21 @@ export default class LlamaSwapExtension extends Extension {
         this._applyConfigPath();
 
         this._createIndicator();
+        // Follow connection and service settings only once the first run
+        // has filled them in, so its changes do not reconnect once each.
+        const settings = this._settings;
         this._firstRun().finally(() => {
             // disable() may have run while detection was in flight.
-            if (!this._settings)
+            if (this._settings !== settings)
                 return;
+            for (const key of CONNECTION_KEYS) {
+                settings.connectObject(
+                    `changed::${key}`, () => this._applyConnection(), this);
+            }
+            for (const key of SERVICE_KEYS) {
+                settings.connectObject(
+                    `changed::${key}`, () => this._applyService(), this);
+            }
             this._applyService();
             this._applyConnection();
         });
@@ -181,7 +184,7 @@ export default class LlamaSwapExtension extends Extension {
         } catch (e) {
             console.debug(`llama-swap: unit detection failed: ${e.message}`);
         }
-        if (!this._settings)
+        if (this._settings !== settings)
             return;
 
         settings.set_boolean('first-run-done', true);
@@ -219,9 +222,7 @@ export default class LlamaSwapExtension extends Extension {
 
     /** The configuration file doubles as a source of hints about models. */
     _applyConfigPath() {
-        this._hints.setPath(
-            Util.expandPath(this._settings.get_string('config-path')) ||
-            Util.defaultConfigPath());
+        this._hints.setPath(Util.configPath(this._settings));
     }
 
     async _applyConnection() {
@@ -240,30 +241,24 @@ export default class LlamaSwapExtension extends Extension {
         if (cancellable.is_cancelled())
             return;
 
-        const baseUrl = Util.normalizeBaseUrl(settings.get_string('server-url'));
+        const config = Util.connectionConfig(settings, apiKey);
         this._monitor.stop();
-        this._monitor.seedDetails(baseUrl ? this._detailsCache.get(baseUrl) : {});
-        this._client.configure({
-            baseUrl,
-            apiKey,
-            timeout: settings.get_int('request-timeout'),
-            tlsVerify: settings.get_boolean('tls-verify'),
-        });
+        this._monitor.seedDetails(
+            config.baseUrl ? this._detailsCache.get(config.baseUrl) : {});
+        this._client.configure(config);
         this._monitor.configure({
             useEvents: settings.get_boolean('use-events'),
             pollInterval: settings.get_int('poll-interval'),
         });
-        if (baseUrl)
+        if (config.baseUrl)
             this._monitor.start();
     }
 
     /** Keep live figures coming for the top bar, if it shows any. */
     _applySampling() {
-        const live = this._settings.get_string('panel-speed') === 'live' ||
-            this._settings.get_boolean('panel-prompt-percent') ||
-            this._settings.get_boolean('prompt-time-left');
-        this._monitor.setBackgroundSampling(
-            live ? this._settings.get_int('live-interval') : 0);
+        this._monitor.setBackgroundSampling(Util.wantsLiveSampling(this._settings)
+            ? this._settings.get_int('live-interval')
+            : 0);
     }
 
     /**
@@ -322,13 +317,7 @@ export default class LlamaSwapExtension extends Extension {
         if (key === this._apiKey)
             return;
         this._apiKey = key;
-        const settings = this._settings;
-        this._client.configure({
-            baseUrl: Util.normalizeBaseUrl(settings.get_string('server-url')),
-            apiKey: key,
-            timeout: settings.get_int('request-timeout'),
-            tlsVerify: settings.get_boolean('tls-verify'),
-        });
+        this._client.configure(Util.connectionConfig(this._settings, key));
     }
 
     /** Ask the user to unlock the keyring, then reconnect. */
@@ -477,10 +466,8 @@ export default class LlamaSwapExtension extends Extension {
     }
 
     _promptForApiKey() {
-        const server = this._settings.get_string('server-url')
-            .replace(/^[a-z]+:\/\//iu, '');
         this._showDialog(new ApiKeyDialog({
-            server,
+            server: Util.serverHost(this._settings.get_string('server-url')),
             onSubmit: key => this._saveApiKey(key),
         }));
     }
@@ -494,12 +481,7 @@ export default class LlamaSwapExtension extends Extension {
     async _saveApiKey(key) {
         const settings = this._settings;
         const probe = new LlamaSwapClient();
-        probe.configure({
-            baseUrl: Util.normalizeBaseUrl(settings.get_string('server-url')),
-            apiKey: key,
-            timeout: settings.get_int('request-timeout'),
-            tlsVerify: settings.get_boolean('tls-verify'),
-        });
+        probe.configure(Util.connectionConfig(settings, key));
         try {
             await probe.getModels();
         } catch (e) {
@@ -589,8 +571,7 @@ export default class LlamaSwapExtension extends Extension {
 
     _editConfig() {
         const settingsAction = [_('Open Settings'), () => this._openPreferences()];
-        const path = Util.expandPath(this._settings.get_string('config-path')) ||
-            Util.defaultConfigPath();
+        const path = Util.configPath(this._settings);
         const file = Gio.File.new_for_path(path);
         const cancellable = this._cancellable;
 
