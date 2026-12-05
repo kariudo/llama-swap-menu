@@ -442,10 +442,16 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
                 text: getAliases()[model.id] ?? '',
                 width_chars: 24,
             });
-            alias.connect('changed', () => {
-                setAlias(model.id, alias.text.trim());
+            // Saved when done rather than on every keystroke: each change
+            // makes the shell redo its menu.
+            const saveAlias = () => {
+                const text = alias.text.trim();
+                if (text === (getAliases()[model.id] ?? ''))
+                    return;
+                setAlias(model.id, text);
                 onChanged();
-            });
+            };
+            alias.connect('activate', saveAlias);
             box.append(alias);
             box.append(new Gtk.Separator());
 
@@ -492,12 +498,14 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             automatic.connect('toggled', store);
             show();
 
+            const popover = new Gtk.Popover({child: box});
+            popover.connect('closed', saveAlias);
             return new Gtk.MenuButton({
                 icon_name: 'document-properties-symbolic',
                 tooltip_text: _('Alias and badges'),
                 valign: Gtk.Align.CENTER,
                 css_classes: ['flat'],
-                popover: new Gtk.Popover({child: box}),
+                popover,
             });
         };
 
