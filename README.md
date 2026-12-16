@@ -167,7 +167,8 @@ forgets it when it restarts. Delete that file to start over.
 | Models and their state | `GET /api/events` (stream), or `GET /v1/models` + `GET /running` when polling |
 | Requests in flight | `GET /api/events` (`inflight` events; not available when polling) |
 | Rates of finished requests | `GET /api/metrics/activity`, after `activity` events |
-| Live speed and prompt progress | `GET /upstream/{model}/slots` (llama.cpp only; only while a model is busy: every second with the menu open, otherwise every few seconds if the top bar shows live speed) |
+| Live speed | `GET /upstream/{model}/slots` (llama.cpp only; only while a model is busy: every second with the menu open, otherwise every few seconds if the top bar shows live speed) |
+| Prompt progress | `GET /logs/stream/{model}` (llama.cpp only; only while sampling live speed as above and a prompt is being read) |
 | Load a model | `GET /upstream/{model}/` |
 | Unload a model | `POST /api/models/unload/{model}` |
 | Unload everything | `POST /api/models/unload` (falls back to `GET /unload`) |

@@ -95,7 +95,7 @@
     <key name="prompt-time-left" type="b">
       <default>false</default>
       <summary>Show the time left to read a prompt</summary>
-      <description>Experimental. While a llama.cpp model reads a prompt, guess the time left from llama-server's batch counts and earlier prompts, in the menu and next to the icon. Accuracy may be low.</description>
+      <description>Experimental. While a llama.cpp model reads a prompt, guess the time left from the progress llama-server logs, in the menu and next to the icon. Accuracy may be low.</description>
     </key>
     <key name="panel-compact" type="b">
       <default>false</default>
