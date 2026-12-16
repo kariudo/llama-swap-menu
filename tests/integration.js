@@ -252,15 +252,21 @@ async function testMonitor(useEvents) {
 
         // The stand-in reads its 1000-token prompt (200 cached) for 4 s in
         // batches of 200, then generates 20 tokens/s per request.
-        // With no earlier prompt to go by, the pace comes from the count.
-        await waitFor(`${mode}: prompt gets a time estimate`,
-            () => live()?.phase === 'prompt' && live().finishAt !== null);
-        const estimate = promptProgress(live(), Date.now());
-        check(`${mode}: prompt estimate is plausible`,
-            estimate?.total > 2000 && estimate.total < 7000 &&
-            estimate.progress > 0 && estimate.progress < 1, `(${JSON.stringify(live())})`);
+        // How far along it is comes from its log, cached tokens included.
+        const progress = () => promptProgress(live(), Date.now());
+        const seen = new Set();
+        const seenId = monitor.connect('activity-changed', () => {
+            if (progress())
+                seen.add(progress().progress);
+        });
+        await waitFor(`${mode}: prompt gets a time estimate`, () => progress()?.left > 0);
+        check(`${mode}: time left is plausible`, progress()?.left < 2500,
+            `(${JSON.stringify(live())})`);
         await waitFor(`${mode}: generation rate is sampled`,
             () => live()?.phase === 'generating' && live().rate > 0);
+        monitor.disconnect(seenId);
+        check(`${mode}: progress is what the server logged`,
+            [...seen].join() === '0.4,0.6,0.8', `(${[...seen]})`);
         await sleep(1500);
         check(`${mode}: generation rate adds up both requests`,
             live()?.rate > 30 && live()?.rate < 50, `(${JSON.stringify(live())})`);

@@ -13,8 +13,9 @@ know, and "tts", "comfy" or "sd" add that server's identifying endpoint.
 A POST whose JSON body has a "delay" field answers after that many seconds,
 standing in for a slow generation: for the first PROMPT_SHARE of it, it
 reads the prompt in batches, then generates at GEN_RATE tokens/s. Without a
-KIND, "/slots" reports this the way llama-server does, and the answer carries
-llama-server's timings.
+KIND, "/slots" and the log report this the way llama-server does, and the
+answer carries llama-server's timings. As there, "n_prompt_tokens" in a slot is
+what has been queued of the prompt; only the log tells how much there is.
 """
 import json
 import sys
@@ -51,7 +52,8 @@ def slot(started, delay, now):
     reading = delay * PROMPT_SHARE
     if elapsed < reading:
         batches = int(elapsed / reading * (PROMPT_TOKENS - PROMPT_CACHED) / PROMPT_BATCH)
-        return {'is_processing': True, 'n_prompt_tokens': PROMPT_TOKENS,
+        return {'is_processing': True,
+                'n_prompt_tokens': PROMPT_CACHED + (batches + 1) * PROMPT_BATCH,
                 'n_prompt_tokens_cache': PROMPT_CACHED,
                 'n_prompt_tokens_processed': batches * PROMPT_BATCH,
                 'next_token': [{'n_decoded': 0}]}
@@ -59,6 +61,24 @@ def slot(started, delay, now):
             'n_prompt_tokens_cache': PROMPT_CACHED,
             'n_prompt_tokens_processed': PROMPT_TOKENS - PROMPT_CACHED,
             'next_token': [{'n_decoded': int((elapsed - reading) * GEN_RATE)}]}
+
+
+def answer(delay, task):
+    """Take `delay` seconds, logging each batch of the prompt once it is read."""
+    started = time.time()
+    if KIND:
+        time.sleep(delay)
+        return
+    print(f'0.00 I slot launch_slot_: id  0 | task {task} | processing task, is_child = 0',
+          flush=True)
+    count = (PROMPT_TOKENS - PROMPT_CACHED) // PROMPT_BATCH
+    for batch in range(1, count):
+        time.sleep(delay * PROMPT_SHARE / count)
+        done = batch * PROMPT_BATCH
+        print(f'0.00 I slot print_timing: id  0 | task {task} | prompt processing, '
+              f'n_tokens = {done:6d}, progress = {(PROMPT_CACHED + done) / PROMPT_TOKENS:.2f}, '
+              f't = {time.time() - started:6.2f} s / 1.00 tokens per second', flush=True)
+    time.sleep(max(0, started + delay - time.time()))
 
 
 def slots():
@@ -122,7 +142,7 @@ class Handler(BaseHTTPRequestHandler):
             entry = (time.time(), delay, next_task[0])
             busy.append(entry)
         try:
-            time.sleep(delay)
+            answer(delay, entry[2])
         finally:
             with busy_lock:
                 busy.remove(entry)
