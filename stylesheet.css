@@ -128,7 +128,8 @@
     opacity: 0.6;
 }
 
-/* State dots: the label next to them always says the same in words. */
+/* State dots. Colour is all they have, so the text next to them (or, for
+   the top bar, the menu) always says the same in words. */
 .llama-swap-dot {
     width: 8px;
     height: 8px;
@@ -136,16 +137,58 @@
     background-color: #9a9996;
 }
 
-.llama-swap-dot.ok {
+/* Connected; a model that is loaded and has nothing to do. */
+.llama-swap-dot.ok,
+.llama-swap-dot.idle {
     background-color: #57e389;
 }
 
-.llama-swap-dot.busy {
+/* Connecting; a model that is loading. */
+.llama-swap-dot.busy,
+.llama-swap-dot.loading {
     background-color: #f8e45c;
+}
+
+/* Reading a prompt. */
+.llama-swap-dot.prompt {
+    background-color: #dc8add;
+}
+
+/* Answering. */
+.llama-swap-dot.working {
+    background-color: #62a0ea;
 }
 
 .llama-swap-dot.error {
     background-color: #ff7b63;
+}
+
+/* The dot on the top bar icon; grey while no model is loaded. */
+.llama-swap-panel-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 2.5px;
+}
+
+/* The same colours on the icon itself, when it is set to carry them. */
+.llama-swap-panel-icon.idle {
+    color: #57e389;
+}
+
+.llama-swap-panel-icon.loading {
+    color: #f8e45c;
+}
+
+.llama-swap-panel-icon.prompt {
+    color: #dc8add;
+}
+
+.llama-swap-panel-icon.working {
+    color: #62a0ea;
+}
+
+.llama-swap-panel-icon.error {
+    color: #ff7b63;
 }
 
 /* Action pills: the shell's quick toggles, sized to share our menu's width

@@ -11,6 +11,10 @@
     <value value="1" nick="last"/>
     <value value="2" nick="live"/>
   </enum>
+  <enum id="org.gnome.shell.extensions.llama-swap-menu.PanelStatusStyle">
+    <value value="0" nick="dot"/>
+    <value value="1" nick="icon"/>
+  </enum>
   <enum id="org.gnome.shell.extensions.llama-swap-menu.SortOrder">
     <value value="0" nick="server"/>
     <value value="1" nick="name"/>
@@ -67,6 +71,11 @@
       <default>0</default>
       <summary>Position within that side of the top bar</summary>
     </key>
+    <key name="panel-status-style" enum="org.gnome.shell.extensions.llama-swap-menu.PanelStatusStyle">
+      <default>'dot'</default>
+      <summary>How the icon shows the state of the server</summary>
+      <description>“dot” puts a coloured dot on the icon's corner; “icon” colours the icon itself and leaves the dot out. With “icon”, the icon keeps its normal colour while no model is loaded.</description>
+    </key>
     <key name="show-label" type="b">
       <default>true</default>
       <summary>Show the loaded model's name next to the icon</summary>
@@ -108,7 +117,8 @@
     </key>
     <key name="panel-pulse-busy" type="b">
       <default>true</default>
-      <summary>Pulse the icon while models answer requests</summary>
+      <summary>Pulse the status colour while models work</summary>
+      <description>Fades the dot on the icon (or the icon, when it carries the colour), and the dots of the models in the menu, in and out while models load or answer requests. The dots change colour either way.</description>
     </key>
 
     <!-- Menu -->

@@ -52,6 +52,18 @@ check('single model', Util.panelLabel(['gemma'], 12), 'gemma');
 check('several models get a counter',
     Util.panelLabel(['qwen3-coder-30b', 'embed', 'x'], 12), 'qwen3-coder… +2');
 
+// modelActivity, panelActivity
+check('a starting model is loading', Util.modelActivity('starting', 0, null), 'loading');
+check('no requests is idle', Util.modelActivity('ready', 0, {phase: 'generating', rate: 3}), 'idle');
+check('reading a prompt', Util.modelActivity('ready', 1, {phase: 'prompt'}), 'prompt');
+check('generating', Util.modelActivity('ready', 2, {phase: 'generating', rate: 3}), 'working');
+check('busy without live figures', Util.modelActivity('ready', 1, null), 'working');
+check('no models is stopped', Util.panelActivity([]), 'stopped');
+check('loaded models are idle', Util.panelActivity(['idle', 'idle']), 'idle');
+check('work shows over idle', Util.panelActivity(['idle', 'working']), 'working');
+check('a prompt shows over generating', Util.panelActivity(['working', 'prompt']), 'prompt');
+check('loading shows over everything', Util.panelActivity(['prompt', 'loading', 'idle']), 'loading');
+
 // normalizeBaseUrl
 check('plain url', Util.normalizeBaseUrl('http://127.0.0.1:8080'), 'http://127.0.0.1:8080');
 check('trailing slashes are removed',

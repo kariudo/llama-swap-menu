@@ -293,6 +293,13 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             subtitle: _('0 places the icon first in its section'),
             lower: 0, upper: 50,
         }));
+        panel.add(comboRow(settings, 'panel-status-style', [
+            ['dot', _('Dot')],
+            ['icon', _('Icon')],
+        ], {
+            title: _('Status Colour'),
+            subtitle: _('On a dot in the icon\'s corner, or on the icon itself'),
+        }));
         const showLabel = switchRow(settings, 'show-label', {
             title: _('Show Model Name'),
             subtitle: _('Next to the icon while a model is loaded'),
@@ -351,7 +358,7 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
         }));
         activity.add(switchRow(settings, 'panel-pulse-busy', {
             title: _('Pulse While Working'),
-            subtitle: _('The icon pulses while models answer requests'),
+            subtitle: _('The status colour fades in and out while models load or answer requests'),
         }));
 
         const menu = new Adw.PreferencesGroup({title: _('Menu')});
