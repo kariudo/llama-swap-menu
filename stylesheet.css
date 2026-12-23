@@ -14,8 +14,18 @@
 }
 
 .llama-swap-panel-compact .llama-swap-panel-name,
-.llama-swap-panel-compact .llama-swap-panel-speed {
+.llama-swap-panel-compact .llama-swap-panel-speed,
+.llama-swap-panel-compact .llama-swap-panel-rate-icon {
     font-size: 0.85em;
+}
+
+/* A speed and the "t/s" drawn after it. */
+.llama-swap-panel-rate {
+    spacing: 2px;
+}
+
+.llama-swap-panel-rate-icon {
+    icon-size: 1em;
 }
 
 /* Fixed-width digits, so a changing speed does not shift its neighbours. */
