@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Filled shapes only, no strokes, so GNOME Shell can recolour it. -->
+<!-- Filled shapes only, no strokes, so GNOME Shell can recolor it. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
   <path fill="#222222" fill-rule="evenodd" d="M8 .5a7.5 7.5 0 0 1 0 15a7.5 7.5 0 0 1 0-15ZM8 2a6 6 0 0 0 0 12a6 6 0 0 0 0-12Z"/>
   <path fill="#222222" fill-rule="evenodd" d="M8 .5a3.75 7.5 0 0 1 0 15a3.75 7.5 0 0 1 0-15ZM8 2a2.25 6 0 0 0 0 12a2.25 6 0 0 0 0-12Z"/>

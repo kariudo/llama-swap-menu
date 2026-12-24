@@ -12,15 +12,15 @@ it, without opening a terminal or a browser tab.
 This is an independent project. It talks to a llama-swap server that you run;
 it is not part of llama-swap and is not affiliated with it.
 
-- **Status at a glance.** A dot on the icon shows by its colour what the
-  server is doing: grey with no model loaded, green with one loaded and idle,
+- **Status at a glance.** A dot on the icon shows by its color what the
+  server is doing: gray with no model loaded, green with one loaded and idle,
   yellow while one loads, purple while a prompt is read, blue while an answer
-  is generated, red when the server cannot be reached. The colour can go on
+  is generated, red when the server cannot be reached. The color can go on
   the icon itself instead, without a dot. The loaded model's name
   can sit next to it, shortened to a length you choose.
 - **Load and unload models** from the menu. The list filters, pins your
-  favourites, and scrolls when your configuration is large. A load in progress
-  can be cancelled.
+  favorites, and scrolls when your configuration is large. A load in progress
+  can be canceled.
 - **Capability badges** show what each model is for: tool calling, vision,
   image generation, speech, transcription, embeddings, reranking, and its
   context size.
@@ -129,7 +129,7 @@ Connection** tells you whether the address and key work.
 | Page | What you can change |
 |---|---|
 | **Connection** | Server address, API key, TLS verification, request timeout, live updates or polling interval |
-| **Appearance** | Position in the top bar, status colour on a dot or on the icon and a legend of the colours, model name next to the icon and its maximum length, compact text, top bar activity (token speed, prompt percentage, experimental prompt time left, request count, pulsing status dot, live update interval), model order, filter field, unlisted models, list height, and per model: an alias, capability badges, pinned and hidden |
+| **Appearance** | Position in the top bar, status color on a dot or on the icon and a legend of the colors, model name next to the icon and its maximum length, compact text, top bar activity (token speed, prompt percentage, experimental prompt time left, request count, pulsing status dot, live update interval), model order, filter field, unlisted models, list height, and per model: an alias, capability badges, pinned and hidden |
 | **Behavior** | Which notifications to show, and whether to confirm unloading everything or stopping the service |
 | **Service** | The systemd unit and its scope, with detection; the configuration file and the editor that opens it |
 
@@ -192,7 +192,7 @@ make nested            # try it in a GNOME Shell window, without logging out
 `make nested` starts a second GNOME Shell in a window, with its own profile:
 your real settings, extensions and keyring are neither loaded nor changed.
 Point it at a server with `make nested ARGS="--server http://127.0.0.1:8080"`
-(remembered afterwards) and wipe the profile with `ARGS=--reset`.
+(remembered afterward) and wipe the profile with `ARGS=--reset`.
 
 The window needs the `mutter-devkit` viewer. Where the host lacks it, as on
 image-based systems such as Silverblue or Bazzite, `tools/nested.sh` runs

@@ -83,7 +83,7 @@ check('placeholder is substituted',
     Util.buildEditorArgv('code --wait %f', '/tmp/a b.yaml'), ['code', '--wait', '/tmp/a b.yaml']);
 check('file is appended without a placeholder',
     Util.buildEditorArgv('gnome-text-editor', '/tmp/c.yaml'), ['gnome-text-editor', '/tmp/c.yaml']);
-check('quoting is honoured',
+check('quoting is honored',
     Util.buildEditorArgv('ptyxis -- sh -c "nvim %f"', '/c.yaml'),
     ['ptyxis', '--', 'sh', '-c', 'nvim /c.yaml']);
 throws('empty command is rejected', () => Util.buildEditorArgv('  ', '/c.yaml'));
@@ -257,7 +257,7 @@ check('a guess is the fallback',
     Util.resolveDetails({traits: [], contextLength: 0}, {hint: {traits: ['image'], contextLength: 0}}),
     {traits: ['image'], contextLength: 0, source: 'guessed'});
 check('nothing known', Util.resolveDetails({}).source, 'none');
-check('manual order is normalised',
+check('manual order is normalized',
     Util.resolveDetails({}, {manual: ['reranker', 'tools', 'bogus']}).traits, ['tools', 'reranker']);
 
 // formatContextLength
@@ -301,7 +301,7 @@ check('missing context', Util.formatContextLength(undefined), '');
     };
     check('empty snapshot', parseInflightEvent({operation: 'snapshot'}, 1000),
         {operation: 'snapshot', requests: []});
-    check('upsert is normalised', parseInflightEvent({operation: 'upsert', request: raw}, 1000),
+    check('upsert is normalized', parseInflightEvent({operation: 'upsert', request: raw}, 1000),
         {
             operation: 'upsert',
             request: {

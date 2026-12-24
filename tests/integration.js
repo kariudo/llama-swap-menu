@@ -184,13 +184,13 @@ async function testMonitor(useEvents) {
     await monitor.loadModel('broken-model');
     check(`${mode}: failed load is reported`, failed.join() === 'broken-model', `(${failed})`);
 
-    // Cancelling a load part-way through.
-    const cancelled = monitor.loadModel('slow-model');
+    // Canceling a load part-way through.
+    const canceled = monitor.loadModel('slow-model');
     await waitFor(`${mode}: second load starts`, () => state('slow-model') === 'starting');
     await monitor.unloadModel('slow-model');
-    await cancelled;
-    await waitFor(`${mode}: cancelled load ends stopped`, () => state('slow-model') === 'stopped');
-    check(`${mode}: cancelling is not a failure`, failed.join() === 'broken-model', `(${failed})`);
+    await canceled;
+    await waitFor(`${mode}: canceled load ends stopped`, () => state('slow-model') === 'stopped');
+    check(`${mode}: canceling is not a failure`, failed.join() === 'broken-model', `(${failed})`);
 
     // A healthy server that has nothing to show at "/".
     await monitor.loadModel('no-root-model');
@@ -210,7 +210,7 @@ async function testMonitor(useEvents) {
         // eslint-disable-next-line no-await-in-loop
         await monitor.loadModel(id);
         // eslint-disable-next-line no-await-in-loop
-        await waitFor(`${mode}: ${id} is recognised`, () => traits(id) === expected);
+        await waitFor(`${mode}: ${id} is recognized`, () => traits(id) === expected);
         // eslint-disable-next-line no-await-in-loop
         await monitor.unloadModel(id);
         // eslint-disable-next-line no-await-in-loop
@@ -279,7 +279,7 @@ async function testMonitor(useEvents) {
         check(`${mode}: prompt rate is picked up`,
             monitor.rateFor('quick-model')?.promptRate === 400,
             `(${JSON.stringify(monitor.rateFor('quick-model'))})`);
-        check(`${mode}: activity is signalled`, activitySignals >= 6, `(${activitySignals})`);
+        check(`${mode}: activity is signaled`, activitySignals >= 6, `(${activitySignals})`);
 
         // After reconnecting, rates are looked up for running models.
         monitor.restart();

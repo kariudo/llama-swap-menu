@@ -63,7 +63,7 @@ function spinRow(settings, key, {lower, upper, step = 1, ...properties}) {
     return row;
 }
 
-// What each status colour stands for; the colours are those of the state
+// What each status color stands for; the colors are those of the state
 // dots in stylesheet.css, which the settings window cannot read.
 const STATUS_LEGEND = [
     ['#9a9996', () => _('No Model Loaded'), () => _('Also while connecting to the server')],
@@ -77,18 +77,18 @@ const STATUS_LEGEND = [
 ];
 
 /**
- * @returns {Adw.ExpanderRow} the status colours and what they mean
+ * @returns {Adw.ExpanderRow} the status colors and what they mean
  */
 function legendRow() {
     const legend = new Adw.ExpanderRow({
-        title: _('Colour Legend'),
-        subtitle: _('What each status colour means'),
+        title: _('Color Legend'),
+        subtitle: _('What each status color means'),
     });
-    for (const [colour, title, subtitle] of STATUS_LEGEND) {
+    for (const [color, title, subtitle] of STATUS_LEGEND) {
         const row = new Adw.ActionRow({title: title(), subtitle: subtitle()});
         row.add_prefix(new Gtk.Label({
             use_markup: true,
-            label: `<span foreground="${colour}" size="x-large">●</span>`,
+            label: `<span foreground="${color}" size="x-large">●</span>`,
             valign: Gtk.Align.CENTER,
         }));
         legend.add_row(row);
@@ -330,7 +330,7 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             ['dot', _('Dot')],
             ['icon', _('Icon')],
         ], {
-            title: _('Status Colour'),
+            title: _('Status Color'),
             subtitle: _('On a dot in the icon\'s corner, or on the icon itself'),
         }));
         panel.add(legendRow());
@@ -392,7 +392,7 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
         }));
         activity.add(switchRow(settings, 'panel-pulse-busy', {
             title: _('Pulse While Working'),
-            subtitle: _('The status colour fades in and out while models load or answer requests'),
+            subtitle: _('The status color fades in and out while models load or answer requests'),
         }));
 
         const menu = new Adw.PreferencesGroup({title: _('Menu')});

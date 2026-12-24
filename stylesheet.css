@@ -28,7 +28,7 @@
     icon-size: 1em;
 }
 
-/* Fixed-width digits, so a changing speed does not shift its neighbours. */
+/* Fixed-width digits, so a changing speed does not shift its neighbors. */
 .llama-swap-panel-speed {
     font-feature-settings: "tnum";
 }
@@ -138,9 +138,9 @@
     opacity: 0.6;
 }
 
-/* State dots. Colour is all they have, so the text next to them (or, for
+/* State dots. Color is all they have, so the text next to them (or, for
    the top bar, the menu) always says the same in words. The settings window
-   lists these colours in its legend; change them there too. */
+   lists these colors in its legend; change them there too. */
 .llama-swap-dot {
     width: 8px;
     height: 8px;
@@ -174,14 +174,14 @@
     background-color: #ff7b63;
 }
 
-/* The dot on the top bar icon; grey while no model is loaded. */
+/* The dot on the top bar icon; gray while no model is loaded. */
 .llama-swap-panel-dot {
     width: 5px;
     height: 5px;
     border-radius: 2.5px;
 }
 
-/* The same colours on the icon itself, when it is set to carry them. */
+/* The same colors on the icon itself, when it is set to carry them. */
 .llama-swap-panel-icon.idle {
     color: #57e389;
 }

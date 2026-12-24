@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 <!-- "catalog" from the GNOME Icon Development Kit by Jakub Steiner, with its
-     strokes converted to filled shapes so GNOME Shell can recolour it. -->
+     strokes converted to filled shapes so GNOME Shell can recolor it. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
   <rect fill="#222222" x="1" y="5" width="3" height="2"/>
   <rect fill="#222222" x="0" y="6" width="2" height="7"/>

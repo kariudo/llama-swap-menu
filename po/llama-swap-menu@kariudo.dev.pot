@@ -190,11 +190,11 @@ msgid "The server cannot be reached or needs an API key"
 msgstr ""
 
 #: prefs.js:84
-msgid "Colour Legend"
+msgid "Color Legend"
 msgstr ""
 
 #: prefs.js:85
-msgid "What each status colour means"
+msgid "What each status color means"
 msgstr ""
 
 #: prefs.js:110 lib/indicator.js:85
@@ -389,7 +389,7 @@ msgid "Icon"
 msgstr ""
 
 #: prefs.js:333
-msgid "Status Colour"
+msgid "Status Color"
 msgstr ""
 
 #: prefs.js:334
@@ -490,7 +490,7 @@ msgid "Pulse While Working"
 msgstr ""
 
 #: prefs.js:395
-msgid "The status colour fades in and out while models load or answer requests"
+msgid "The status color fades in and out while models load or answer requests"
 msgstr ""
 
 #: prefs.js:398

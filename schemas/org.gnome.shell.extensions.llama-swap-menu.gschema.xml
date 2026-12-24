@@ -74,7 +74,7 @@
     <key name="panel-status-style" enum="org.gnome.shell.extensions.llama-swap-menu.PanelStatusStyle">
       <default>'dot'</default>
       <summary>How the icon shows the state of the server</summary>
-      <description>“dot” puts a coloured dot on the icon's corner; “icon” colours the icon itself and leaves the dot out. With “icon”, the icon keeps its normal colour while no model is loaded.</description>
+      <description>“dot” puts a colored dot on the icon's corner; “icon” colors the icon itself and leaves the dot out. With “icon”, the icon keeps its normal color while no model is loaded.</description>
     </key>
     <key name="show-label" type="b">
       <default>true</default>
@@ -117,8 +117,8 @@
     </key>
     <key name="panel-pulse-busy" type="b">
       <default>true</default>
-      <summary>Pulse the status colour while models work</summary>
-      <description>Fades the dot on the icon (or the icon, when it carries the colour), and the dots of the models in the menu, in and out while models load or answer requests. The dots change colour either way.</description>
+      <summary>Pulse the status color while models work</summary>
+      <description>Fades the dot on the icon (or the icon, when it carries the color), and the dots of the models in the menu, in and out while models load or answer requests. The dots change color either way.</description>
     </key>
 
     <!-- Menu -->
@@ -158,7 +158,7 @@
       <summary>Models left out of the list</summary>
     </key>
 
-    <!-- Behaviour -->
+    <!-- Behavior -->
     <key name="notify-model-ready" type="b">
       <default>true</default>
       <summary>Notify when a model has finished loading</summary>
