@@ -63,6 +63,39 @@ function spinRow(settings, key, {lower, upper, step = 1, ...properties}) {
     return row;
 }
 
+// What each status colour stands for; the colours are those of the state
+// dots in stylesheet.css, which the settings window cannot read.
+const STATUS_LEGEND = [
+    ['#9a9996', () => _('No Model Loaded'), () => _('Also while connecting to the server')],
+    ['#57e389', () => _('Idle'), () => _('A model is loaded and has nothing to do')],
+    ['#f8e45c', () => _('Loading'), () => _('A model is starting')],
+    ['#dc8add', () => _('Reading a Prompt'),
+        () => _('Needs live figures from llama.cpp; other busy models show as answering')],
+    ['#62a0ea', () => _('Answering'), () => _('A model is generating')],
+    ['#ff7b63', () => _('Unreachable'),
+        () => _('The server cannot be reached or needs an API key')],
+];
+
+/**
+ * @returns {Adw.ExpanderRow} the status colours and what they mean
+ */
+function legendRow() {
+    const legend = new Adw.ExpanderRow({
+        title: _('Colour Legend'),
+        subtitle: _('What each status colour means'),
+    });
+    for (const [colour, title, subtitle] of STATUS_LEGEND) {
+        const row = new Adw.ActionRow({title: title(), subtitle: subtitle()});
+        row.add_prefix(new Gtk.Label({
+            use_markup: true,
+            label: `<span foreground="${colour}" size="x-large">●</span>`,
+            valign: Gtk.Align.CENTER,
+        }));
+        legend.add_row(row);
+    }
+    return legend;
+}
+
 function flatButton(iconName, tooltip) {
     return new Gtk.Button({
         icon_name: iconName,
@@ -300,6 +333,7 @@ export default class LlamaSwapPreferences extends ExtensionPreferences {
             title: _('Status Colour'),
             subtitle: _('On a dot in the icon\'s corner, or on the icon itself'),
         }));
+        panel.add(legendRow());
         const showLabel = switchRow(settings, 'show-label', {
             title: _('Show Model Name'),
             subtitle: _('Next to the icon while a model is loaded'),

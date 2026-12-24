@@ -139,7 +139,8 @@
 }
 
 /* State dots. Colour is all they have, so the text next to them (or, for
-   the top bar, the menu) always says the same in words. */
+   the top bar, the menu) always says the same in words. The settings window
+   lists these colours in its legend; change them there too. */
 .llama-swap-dot {
     width: 8px;
     height: 8px;
